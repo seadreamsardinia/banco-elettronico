@@ -1,0 +1,1057 @@
+{
+ "id": "controllo-motore",
+ "num": 8,
+ "file": "08-controllo-motore.json",
+ "title": "Controllo motore",
+ "subtitle": "Velocità, senso e contagiri",
+ "color": "#7a9e43",
+ "icon": "motor",
+ "behavior": "motore",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci un controllo motore completo: velocità regolabile in PWM, inversione del senso con ponte H, contagiri con encoder ottico e protezione se il motore viene bloccato.",
+ "schema": [
+  "Alimentazione 12 V protetta",
+  "NE555 genera il PWM di velocità",
+  "Ponte H L298N comanda senso e potenza",
+  "Motore DC con carico meccanico",
+  "Disco forato e sensore ottico contano i giri"
+ ],
+ "rail": "+12 V",
+ "config": {
+  "pwm": {
+   "frequencyHz": 1000
+  },
+  "hbridge": {
+   "directions": [
+    "avanti",
+    "stop",
+    "indietro"
+   ]
+  },
+  "encoder": {
+   "holes": 12
+  },
+  "currentLimitA": 1.2,
+  "display": {
+   "unit": "giri/min"
+  }
+ },
+ "testpoints": [
+  {
+   "id": "alim",
+   "label": "+12 V · Alimentazione",
+   "expected": "Circa 12 V continui con interruttore acceso.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "A",
+   "label": "A · Impulsi PWM",
+   "expected": "Circa 1000 Hz: la frequenza resta, cambia la larghezza degli impulsi.",
+   "fn": "Hz"
+  },
+  {
+   "id": "B",
+   "label": "B · Tensione media PWM",
+   "expected": "Cresce con la manopola velocità: a metà circa 6 V medi.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Tensione motore",
+   "expected": "Segue la velocità scelta, con segno secondo il senso di rotazione.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Corrente motore",
+   "expected": "Cresce con velocità e carico; la protezione limita circa a 1,2 A a motore bloccato.",
+   "fn": "A"
+  },
+  {
+   "id": "E",
+   "label": "E · Impulsi encoder",
+   "expected": "Frequenza proporzionale ai giri: a 1500 giri/min con 12 fori circa 300 Hz.",
+   "fn": "Hz"
+  },
+  {
+   "id": "F",
+   "label": "F · Shunt di corrente",
+   "expected": "Piccola tensione proporzionale alla corrente: circa 0,5 V a 1 A.",
+   "fn": "Vdc"
+  }
+ ],
+ "fault": {
+  "slot": "opt1",
+  "title": "Contagiri a zero",
+  "symptom": "Il motore gira e cambia velocità, ma il contagiri segna zero o valori irregolari.",
+  "hints": [
+   "Osserva il sintomo: il motore gira, quindi alimentazione, PWM e ponte H lavorano. Il dubbio è su chi conta i giri.",
+   "Controlla il gruppo encoder: disco forato e sensore ottico.",
+   "Misura la frequenza degli impulsi encoder al punto E mentre il motore gira.",
+   "Se E resta a zero o salta a caso mentre l’albero gira, il sensore non vede più i fori del disco.",
+   "Il sensore ottico è sporco e non vede i fori: sostituiscilo con il ricambio e ripeti la prova."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Impulsi PWM",
+   "question": "Dove devono andare gli impulsi PWM del NE555?",
+   "options": [
+    {
+     "id": "motore",
+     "label": "Direttamente al motore",
+     "correct": false,
+     "consequence": "Il NE555 non deve portare la corrente del motore."
+    },
+    {
+     "id": "ponte",
+     "label": "All’ingresso di abilitazione del ponte H",
+     "correct": true,
+     "consequence": "Gli impulsi accendono e spengono il ponte: la media decide la velocità."
+    },
+    {
+     "id": "encoder",
+     "label": "Al sensore ottico",
+     "correct": false,
+     "consequence": "Il sensore deve contare i giri, non ricevere il comando di velocità."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Impulsi encoder",
+   "question": "Dove devono andare gli impulsi del sensore ottico?",
+   "options": [
+    {
+     "id": "display",
+     "label": "Al contagiri e al display",
+     "correct": true,
+     "consequence": "Contando gli impulsi nel tempo si ricavano i giri al minuto."
+    },
+    {
+     "id": "ponte",
+     "label": "Al ponte H",
+     "correct": false,
+     "consequence": "Il ponte deve ricevere comandi, non la misura dei giri."
+    },
+    {
+     "id": "massa",
+     "label": "Direttamente a massa",
+     "correct": false,
+     "consequence": "Gli impulsi andrebbero persi e il contagiri resterebbe a zero."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Con carico medio e senso avanti, regola la velocità a circa 1500 giri/min sul display. Prova anche inversione e carico pesante."
+ },
+ "precheck": [
+  "J1 alimentazione 12 V: + e − nel verso giusto",
+  "U1, U2, U3 e OPT1: tacche e orientamenti ricontrollati",
+  "JP1/JP2: PWM al ponte, encoder al contagiri",
+  "M1 motore libero di girare, disco encoder allineato"
+ ],
+ "groups": [
+  {
+   "title": "Alimentazione e protezione",
+   "guide": "Energia a 12 V, protetta e filtrata per motore e logica.",
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura la tensione dopo fusibile e interruttore.",
+    "question": "Sul ramo protetto ti aspetti…",
+    "options": [
+     "0 V",
+     "6 V",
+     "12 V"
+    ],
+    "correct": 2,
+    "good": "12,0 V",
+    "bad": "Quasi 0 V o LED di alimentazione spento.",
+    "explain": "I 12 V protetti alimentano ponte H, NE555 ed encoder."
+   },
+   "parts": [
+    {
+     "id": "j1",
+     "ref": "J1",
+     "name": "Ingresso alimentazione",
+     "value": "12 V",
+     "kind": "terminal",
+     "shape": "terminal",
+     "polar": true,
+     "guide": "Riceve i 12 V simulati per ponte H e logica.",
+     "simple": "È il punto ordinato in cui l’energia entra nella scheda.",
+     "why": "Un morsetto chiaro evita di scambiare positivo e massa.",
+     "group": 0,
+     "slot": "j1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "rosso + / nero −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 30,
+      "y": 12,
+      "w": 204,
+      "h": 74,
+      "labelX": 36,
+      "labelY": 71,
+      "label": "J1 · 12 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "f1",
+     "ref": "F1",
+     "name": "Fusibile",
+     "value": "2 A",
+     "kind": "fuse",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge scheda e motore se la corrente diventa eccessiva.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "Il motore assorbe più degli altri kit: il fusibile è dimensionato di conseguenza.",
+     "group": 0,
+     "slot": "f1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 905,
+      "y": 15,
+      "w": 204,
+      "h": 74,
+      "labelX": 911,
+      "labelY": 74,
+      "label": "F1 · 2 A",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "ON/OFF",
+     "kind": "switch",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne tutto il kit.",
+     "simple": "È il rubinetto generale dell’energia del kit.",
+     "why": "Permette di lavorare sull’albero a circuito spento.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 467,
+      "y": 117,
+      "w": 204,
+      "h": 74,
+      "labelX": 473,
+      "labelY": 176,
+      "label": "SW1 · ON/OFF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore filtro",
+     "value": "1000 µF",
+     "kind": "cap-e",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Aiuta l’alimentazione nei picchi di corrente del motore.",
+     "simple": "È una piccola vaschetta di carica: si riempie e si svuota, smorzando variazioni e disturbi.",
+     "why": "La vaschetta grande smorza partenze e cambi di carico.",
+     "group": 0,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "striscia e segno −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 29,
+      "y": 228,
+      "w": 204,
+      "h": 74,
+      "labelX": 35,
+      "labelY": 287,
+      "label": "C1 · 1000 µF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "cap-c",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Toglie i disturbi rapidi del motore e del ponte.",
+     "simple": "È una vaschetta piccola e veloce: toglie i disturbi rapidi vicino agli integrati.",
+     "why": "I disturbi del motore non devono disturbare logica ed encoder.",
+     "group": 0,
+     "slot": "c2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 904,
+      "y": 231,
+      "w": 204,
+      "h": 74,
+      "labelX": 910,
+      "labelY": 290,
+      "label": "C2 · 100 nF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led1",
+     "ref": "LED1",
+     "name": "LED presenza",
+     "value": "verde",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Dice che la scheda è alimentata.",
+     "simple": "È una spia luminosa: dice a colpo d’occhio in che stato è il circuito.",
+     "why": "Una spia semplice prima di accusare il resto del circuito.",
+     "group": 0,
+     "slot": "led1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "gambo lungo = +",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 466,
+      "y": 333,
+      "w": 204,
+      "h": 74,
+      "labelX": 472,
+      "labelY": 392,
+      "label": "LED1 · verde",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Generatore PWM",
+   "guide": "NE555 accende e spegne in fretta: la media degli impulsi decide la velocità.",
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "Misura la frequenza degli impulsi PWM.",
+    "question": "Gli impulsi PWM batteranno circa a…",
+    "options": [
+     "0 Hz",
+     "50 Hz",
+     "1000 Hz"
+    ],
+    "correct": 2,
+    "good": "Circa 1000 Hz",
+    "bad": "Impulsi assenti o frequenza molto diversa.",
+    "explain": "NE555 batte a circa 1000 Hz: abbastanza in fretta perché il motore senta solo la media."
+   },
+   "parts": [
+    {
+     "id": "u1",
+     "ref": "U1",
+     "name": "Timer PWM",
+     "value": "NE555",
+     "kind": "ic8",
+     "shape": "ic8",
+     "polar": true,
+     "guide": "Genera impulsi a circa 1000 Hz con larghezza regolabile.",
+     "simple": "È un piccolo giudice elettronico: confronta segnali e decide.",
+     "why": "Un classico instancabile: con due resistenze e un condensatore fa da orologio.",
+     "group": 1,
+     "slot": "u1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 253,
+      "y": 15,
+      "w": 204,
+      "h": 74,
+      "labelX": 259,
+      "labelY": 74,
+      "label": "U1 · NE555",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza temporizzazione",
+     "value": "10 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con R2 e C3 fissa la frequenza degli impulsi.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "La frequenza resta circa costante: a cambiare è la larghezza dell’impulso.",
+     "group": 1,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1111,
+      "y": 9,
+      "w": 216,
+      "h": 74,
+      "labelX": 1117,
+      "labelY": 68,
+      "label": "R1 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza temporizzazione",
+     "value": "47 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Partecipa a frequenza e forma degli impulsi PWM.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Insieme alla manopola decide quanta parte del tempo il motore è alimentato.",
+     "group": 1,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 690,
+      "y": 120,
+      "w": 204,
+      "h": 74,
+      "labelX": 696,
+      "labelY": 179,
+      "label": "R2 · 47 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "p1",
+     "ref": "P1",
+     "name": "Potenziometro velocità",
+     "value": "10 kΩ",
+     "kind": "trimmer",
+     "shape": "trimmer",
+     "polar": false,
+     "guide": "La manopola che allarga o stringe gli impulsi: è il pedale del motore.",
+     "simple": "È una manopola di taratura: girandola si sceglie un valore con calma.",
+     "why": "Girandola cambia la tensione media sul motore, senza sprecare energia in calore.",
+     "group": 1,
+     "slot": "p1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 252,
+      "y": 231,
+      "w": 204,
+      "h": 74,
+      "labelX": 258,
+      "labelY": 290,
+      "label": "P1 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c3",
+     "ref": "C3",
+     "name": "Condensatore temporizzazione",
+     "value": "100 nF",
+     "kind": "cap-c",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Con le resistenze stabilisce il ritmo del NE555.",
+     "simple": "È una vaschetta piccola e veloce: toglie i disturbi rapidi vicino agli integrati.",
+     "why": "La sua carica e scarica sono il battito del PWM.",
+     "group": 1,
+     "slot": "c3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1110,
+      "y": 225,
+      "w": 216,
+      "h": 74,
+      "labelX": 1116,
+      "labelY": 284,
+      "label": "C3 · 100 nF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d1",
+     "ref": "D1",
+     "name": "Diodo di regolazione",
+     "value": "1N4148",
+     "kind": "diode",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Separa carica e scarica, così la manopola regola la larghezza senza cambiare frequenza.",
+     "simple": "È un senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Un senso unico al posto giusto rende la regolazione pulita.",
+     "group": 1,
+     "slot": "d1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 689,
+      "y": 336,
+      "w": 204,
+      "h": 74,
+      "labelX": 695,
+      "labelY": 395,
+      "label": "D1 · 1N4148",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Ponte H e motore",
+   "guide": "Il ponte H alimenta il motore in un senso o nell’altro, con la corrente che serve.",
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "A metà velocità, misura la tensione media sul motore.",
+    "question": "A metà manopola, sul motore ci saranno circa…",
+    "options": [
+     "0 V",
+     "6 V medi",
+     "12 V fissi"
+    ],
+    "correct": 1,
+    "good": "Circa 6 V medi, a impulsi",
+    "bad": "Tensione assente o sempre piena.",
+    "explain": "Il PWM accende e spegne in fretta: il motore e il tester sentono la media."
+   },
+   "parts": [
+    {
+     "id": "u2",
+     "ref": "U2",
+     "name": "Ponte H",
+     "value": "L298N",
+     "kind": "hbridge",
+     "shape": "hbridge",
+     "polar": true,
+     "guide": "Quattro interruttori comandati: alimentano il motore avanti, indietro o lo frenano.",
+     "simple": "È un incrocio comandato: può alimentare il motore in un senso o nell’altro.",
+     "why": "Un solo integrato con aletta porta la corrente che la logica non potrebbe.",
+     "group": 2,
+     "slot": "u2",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "aletta e piedino 1",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 476,
+      "y": 9,
+      "w": 204,
+      "h": 74,
+      "labelX": 482,
+      "labelY": 68,
+      "label": "U2 · L298N",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza comando A",
+     "value": "1 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Porta il comando di senso A al ponte H.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Limita la corrente e rende il comando pulito.",
+     "group": 2,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 38,
+      "y": 120,
+      "w": 204,
+      "h": 74,
+      "labelX": 44,
+      "labelY": 179,
+      "label": "R3 · 1 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza comando B",
+     "value": "1 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Porta il comando di senso B al ponte H.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "A e B opposti fanno girare il motore in un senso o nell’altro.",
+     "group": 2,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 896,
+      "y": 123,
+      "w": 204,
+      "h": 74,
+      "labelX": 902,
+      "labelY": 182,
+      "label": "R4 · 1 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "m1",
+     "ref": "M1",
+     "name": "Motore DC",
+     "value": "12 V",
+     "kind": "motor",
+     "shape": "motor",
+     "polar": true,
+     "guide": "Gira secondo velocità e senso scelti, anche con carico meccanico.",
+     "simple": "Trasforma energia elettrica in rotazione: è il muscolo del kit.",
+     "why": "Il muscolo del kit: trasforma gli impulsi in rotazione.",
+     "group": 2,
+     "slot": "m1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "segni + / −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 475,
+      "y": 225,
+      "w": 204,
+      "h": 74,
+      "labelX": 481,
+      "labelY": 284,
+      "label": "M1 · 12 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r5",
+     "ref": "R5",
+     "name": "Resistenza shunt",
+     "value": "0,47 Ω",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Piccola resistenza in serie: la sua caduta racconta la corrente del motore.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Misurando pochi decimi di volt si sorveglia la corrente senza interromperla.",
+     "group": 2,
+     "slot": "r5",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 37,
+      "y": 336,
+      "w": 204,
+      "h": 74,
+      "labelX": 43,
+      "labelY": 395,
+      "label": "R5 · 0,47 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c4",
+     "ref": "C4",
+     "name": "Condensatore motore",
+     "value": "470 µF",
+     "kind": "cap-e",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Smorza i picchi vicino al ponte H quando il motore parte o inverte.",
+     "simple": "È una piccola vaschetta di carica: si riempie e si svuota, smorzando variazioni e disturbi.",
+     "why": "Aiuta l’alimentazione proprio dove la corrente cambia di colpo.",
+     "group": 2,
+     "slot": "c4",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 895,
+      "y": 339,
+      "w": 204,
+      "h": 74,
+      "labelX": 901,
+      "labelY": 398,
+      "label": "C4 · 470 µF",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Encoder e contagiri",
+   "guide": "Il disco forato interrompe la luce a ogni giro: contando gli impulsi si sanno i giri.",
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "A circa 1500 giri/min, misura la frequenza encoder.",
+    "question": "Con 12 fori e 1500 giri/min, gli impulsi saranno circa…",
+    "options": [
+     "25 Hz",
+     "300 Hz",
+     "1500 Hz"
+    ],
+    "correct": 1,
+    "good": "Circa 300 Hz",
+    "bad": "Impulsi assenti o molto irregolari.",
+    "explain": "1500 giri al minuto sono 25 al secondo; per 12 fori fanno circa 300 impulsi al secondo."
+   },
+   "parts": [
+    {
+     "id": "enc1",
+     "ref": "ENC1",
+     "name": "Disco encoder",
+     "value": "12 fori",
+     "kind": "encoder",
+     "shape": "encoder",
+     "polar": false,
+     "guide": "Montato sull’albero: i fori lasciano passare la luce dodici volte a giro.",
+     "simple": "Un disco forato che interrompe la luce a ogni giro: conta la rotazione.",
+     "why": "Più fori, misura più fine: dodici bastano per un contagiri leggibile.",
+     "group": 3,
+     "slot": "enc1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "disco sull’albero",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 682,
+      "y": 12,
+      "w": 204,
+      "h": 74,
+      "labelX": 688,
+      "labelY": 71,
+      "label": "ENC1 · 12 fori",
+      "sub": ""
+     }
+    },
+    {
+     "id": "opt1",
+     "ref": "OPT1",
+     "name": "Sensore ottico",
+     "value": "a forcella",
+     "kind": "opto",
+     "shape": "opto",
+     "polar": true,
+     "guide": "Vede i fori del disco e li trasforma in impulsi elettrici.",
+     "simple": "Un occhio elettronico: vede i fori del disco e li trasforma in impulsi.",
+     "why": "Nessun contatto con l’albero: conta senza frenare il motore.",
+     "group": 3,
+     "slot": "opt1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "fessura verso il disco",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 244,
+      "y": 123,
+      "w": 204,
+      "h": 74,
+      "labelX": 250,
+      "labelY": 182,
+      "label": "OPT1 · a forcella",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r6",
+     "ref": "R6",
+     "name": "Resistenza pull-up",
+     "value": "10 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Tiene alto l’uscita del sensore quando il disco copre la luce.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Senza di lei gli impulsi resterebbero indefiniti.",
+     "group": 3,
+     "slot": "r6",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1119,
+      "y": 117,
+      "w": 216,
+      "h": 74,
+      "labelX": 1125,
+      "labelY": 176,
+      "label": "R6 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "u3",
+     "ref": "U3",
+     "name": "Comparatore protezione",
+     "value": "LM358",
+     "kind": "ic8",
+     "shape": "ic8",
+     "polar": true,
+     "guide": "Confronta la corrente misurata con la soglia e limita se il motore si blocca.",
+     "simple": "È un piccolo giudice elettronico: confronta segnali e decide.",
+     "why": "Il giudice della corrente: interviene prima che qualcosa si scaldi troppo.",
+     "group": 3,
+     "slot": "u3",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "tacca e puntino piedino 1",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 681,
+      "y": 228,
+      "w": 204,
+      "h": 74,
+      "labelX": 687,
+      "labelY": 287,
+      "label": "U3 · LM358",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r7",
+     "ref": "R7",
+     "name": "Resistenza soglia corrente",
+     "value": "47 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Fissa la soglia oltre la quale la protezione limita la corrente.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "La soglia sta sopra il lavoro normale e sotto il blocco pericoloso.",
+     "group": 3,
+     "slot": "r7",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 260,
+      "y": 339,
+      "w": 204,
+      "h": 74,
+      "labelX": 266,
+      "labelY": 398,
+      "label": "R7 · 47 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "dsp1",
+     "ref": "DSP1",
+     "name": "Display contagiri",
+     "value": "giri/min",
+     "kind": "display",
+     "shape": "display",
+     "polar": true,
+     "guide": "Mostra i giri al minuto ricavati dagli impulsi encoder.",
+     "simple": "Mostra il numero che conta, grande e leggibile.",
+     "why": "Un numero grande e chiaro: la taratura si fa guardando lui.",
+     "group": 3,
+     "slot": "dsp1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "connettore in basso",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1118,
+      "y": 333,
+      "w": 216,
+      "h": 74,
+      "labelX": 1124,
+      "labelY": 392,
+      "label": "DSP1 · giri/min",
+      "sub": ""
+     }
+    }
+   ]
+  }
+ ]
+}

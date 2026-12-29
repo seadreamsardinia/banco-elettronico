@@ -1,0 +1,1066 @@
+{
+ "id": "antifurto-chiavetta",
+ "num": 7,
+ "file": "07-antifurto-chiavetta.json",
+ "title": "Antifurto con chiavetta",
+ "subtitle": "Si inserisce con la chiave resistiva",
+ "color": "#b84a39",
+ "icon": "alarmkey",
+ "behavior": "antifurto",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci un antifurto che si inserisce e si disinserisce con una chiavetta a contatti: dentro la chiave ci sono resistenze precise, e la centrale la riconosce misurandole.",
+ "schema": [
+  "Batterie 12 V e regolatore 5 V",
+  "Inseritore e chiavetta con resistenze codice",
+  "LM358 riconosce la finestra resistiva giusta",
+  "CD4013 ricorda inserito o disinserito",
+  "Reed porta, ritardi e sirena"
+ ],
+ "rail": "+12 V",
+ "config": {
+  "credential": {
+   "kind": "resistiva",
+   "windowOhms": [
+    3900,
+    5600
+   ]
+  },
+  "timer": {
+   "exitSeconds": 8,
+   "entrySeconds": 8
+  },
+  "sensor": {
+   "kind": "reed"
+  },
+  "output": {
+   "kind": "sirena"
+  },
+  "battery": {
+   "lowWarn": true
+  }
+ },
+ "testpoints": [
+  {
+   "id": "bat",
+   "label": "Batteria",
+   "expected": "Circa 12 V con le pile cariche; circa 10,5 V con batteria scarica.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "v5",
+   "label": "+5 V · Logica",
+   "expected": "Circa 5 V stabili dopo il regolatore.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "A",
+   "label": "A · Misura chiavetta",
+   "expected": "Con la chiave giusta circa 2,5 V, al centro della finestra; chiave sbagliata molto diversa, contatto ossidato spostato.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "B",
+   "label": "B · Finestra comparatore",
+   "expected": "Circa 5 V solo quando la misura della chiave è dentro la finestra prevista.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Memoria inserito",
+   "expected": "Circa 5 V ad antifurto inserito, circa 0 V a disinserito.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Comando sirena",
+   "expected": "Circa 0 V in quiete; circa 12 V alla sirena durante l’allarme.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "E",
+   "label": "E · Reed porta",
+   "expected": "Circa 0 V a porta chiusa, circa 5 V a porta aperta.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "R",
+   "label": "R · Resistenza chiave",
+   "expected": "Chiave giusta circa 4,7 kΩ; chiave sbagliata circa 22 kΩ; contatto ossidato valore più alto e instabile.",
+   "fn": "ohm"
+  }
+ ],
+ "fault": {
+  "slot": "rd1",
+  "title": "Chiave giusta non riconosciuta",
+  "symptom": "La chiavetta giusta viene inserita, ma l’antifurto non si inserisce e il LED di rifiuto lampeggia.",
+  "hints": [
+   "Osserva il sintomo: la chiave è quella giusta, ma la centrale la rifiuta come se fosse diversa.",
+   "Controlla il gruppo lettore e chiave, prima della sirena.",
+   "A circuito spento misura la resistenza della chiave al punto R; poi, acceso, misura la tensione al punto A.",
+   "Se la resistenza risulta più alta del previsto e la tensione esce dalla finestra, qualcosa aggiunge resistenza in serie: un contatto ossidato.",
+   "I contatti dell’inseritore sono ossidati: sostituisci il lettore con il ricambio e riprova la chiave giusta."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Riconoscimento",
+   "question": "Dove deve andare l’uscita del comparatore che riconosce la chiave?",
+   "options": [
+    {
+     "id": "sirena",
+     "label": "Direttamente alla sirena",
+     "correct": false,
+     "consequence": "La sirena suonerebbe a ogni chiave giusta, senza memoria di stato."
+    },
+    {
+     "id": "memoria",
+     "label": "Alla memoria inserito/disinserito",
+     "correct": true,
+     "consequence": "Ogni riconoscimento cambia stato e la memoria lo conserva."
+    },
+    {
+     "id": "reed",
+     "label": "Al contatto reed",
+     "correct": false,
+     "consequence": "Il riconoscimento tornerebbe sul sensore porta e non cambierebbe stato."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Comando sirena",
+   "question": "Chi deve comandare la sirena?",
+   "options": [
+    {
+     "id": "transistor",
+     "label": "Il transistor, quando memoria e porta lo chiedono",
+     "correct": true,
+     "consequence": "La logica decide, il transistor porta la corrente della sirena."
+    },
+    {
+     "id": "chiave",
+     "label": "Direttamente la chiavetta",
+     "correct": false,
+     "consequence": "La chiave deve solo farsi riconoscere, non alimentare la sirena."
+    },
+    {
+     "id": "batteria",
+     "label": "Sempre la batteria",
+     "correct": false,
+     "consequence": "La sirena suonerebbe in continuazione."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Fai il giro completo: inserisci l’antifurto con la chiave giusta, apri la porta e lascia partire l’allarme dopo il ritardo, poi disinserisci con la chiave giusta."
+ },
+ "precheck": [
+  "BT1 pile: + e − nel verso giusto",
+  "RD1/KEY1 contatti puliti e verso ricontrollato",
+  "JP1/JP2: riconoscimento alla memoria, sirena al transistor",
+  "S1/M1 reed e magnete allineati, SIR1 segno +"
+ ],
+ "groups": [
+  {
+   "title": "Batterie e alimentazione",
+   "guide": "Dodici volt per sirena e sensori; il regolatore prepara 5 V per la logica.",
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura la tensione dopo il regolatore.",
+    "question": "Dopo il regolatore, la logica riceverà…",
+    "options": [
+     "0 V",
+     "5 V",
+     "12 V"
+    ],
+    "correct": 1,
+    "good": "5,0 V",
+    "bad": "Tensione assente o uguale a quella delle pile.",
+    "explain": "Le pile danno 12 V; il regolatore ne prepara 5 stabili per misura e memoria."
+   },
+   "parts": [
+    {
+     "id": "bt1",
+     "ref": "BT1",
+     "name": "Batteria",
+     "value": "12 V",
+     "kind": "battery",
+     "shape": "battery",
+     "polar": true,
+     "guide": "Fornisce circa 12 V, come una piccola centrale vera.",
+     "simple": "È la sorgente che fornisce energia in bassa tensione.",
+     "why": "Dodici volt sono lo standard degli antifurto e muovono bene la sirena.",
+     "group": 0,
+     "slot": "bt1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "segni + / −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 34,
+      "y": 16,
+      "w": 204,
+      "h": 74,
+      "labelX": 40,
+      "labelY": 75,
+      "label": "BT1 · 12 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "f1",
+     "ref": "F1",
+     "name": "Fusibile",
+     "value": "1 A",
+     "kind": "fuse",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge scheda e sirena in caso di corrente eccessiva.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "Sta sopra il consumo della sirena e sotto la corrente pericolosa per i collegamenti.",
+     "group": 0,
+     "slot": "f1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 892,
+      "y": 10,
+      "w": 204,
+      "h": 74,
+      "labelX": 898,
+      "labelY": 69,
+      "label": "F1 · 1 A",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "ON/OFF",
+     "kind": "switch",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne la centrale per montaggio e misure.",
+     "simple": "È il rubinetto generale dell’energia del kit.",
+     "why": "Permette di misurare la chiave a circuito spento, come si deve.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 471,
+      "y": 121,
+      "w": 204,
+      "h": 74,
+      "labelX": 477,
+      "labelY": 180,
+      "label": "SW1 · ON/OFF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "vr1",
+     "ref": "VR1",
+     "name": "Regolatore",
+     "value": "7805 · 5 V",
+     "kind": "regulator",
+     "shape": "regulator",
+     "polar": true,
+     "guide": "Dai 12 V prepara i 5 V stabili di comparatore e memoria.",
+     "simple": "È un riduttore ordinato: da una tensione più alta ne prepara una stabile e più bassa.",
+     "why": "La misura della chiave deve essere precisa: serve un riferimento stabile.",
+     "group": 0,
+     "slot": "vr1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "aletta metallica e tacca",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 33,
+      "y": 232,
+      "w": 204,
+      "h": 74,
+      "labelX": 39,
+      "labelY": 291,
+      "label": "VR1 · 7805 · 5 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore filtro",
+     "value": "470 µF",
+     "kind": "cap-e",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Smorza i cali quando la sirena assorbe corrente.",
+     "simple": "È una piccola vaschetta di carica: si riempie e si svuota, smorzando variazioni e disturbi.",
+     "why": "La vaschetta aiuta le pile nei momenti di maggior richiesta.",
+     "group": 0,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "striscia e segno −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 908,
+      "y": 226,
+      "w": 204,
+      "h": 74,
+      "labelX": 914,
+      "labelY": 285,
+      "label": "C1 · 470 µF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "cap-c",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Toglie i disturbi rapidi vicino al regolatore.",
+     "simple": "È una vaschetta piccola e veloce: toglie i disturbi rapidi vicino agli integrati.",
+     "why": "Tiene pulita la misura resistiva della chiave.",
+     "group": 0,
+     "slot": "c2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 470,
+      "y": 337,
+      "w": 204,
+      "h": 74,
+      "labelX": 476,
+      "labelY": 396,
+      "label": "C2 · 100 nF",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Lettore e chiavetta",
+   "guide": "La chiave è una password di resistenze: la centrale la riconosce misurandola.",
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "A circuito spento, misura la resistenza della chiave giusta.",
+    "question": "La chiave giusta misurerà circa…",
+    "options": [
+     "0 Ω",
+     "4,7 kΩ",
+     "100 kΩ"
+    ],
+    "correct": 1,
+    "good": "Circa 4,7 kΩ",
+    "bad": "Valore molto diverso o instabile.",
+    "explain": "La firma della chiave è la sua resistenza: la centrale la accetta solo dentro una finestra precisa."
+   },
+   "parts": [
+    {
+     "id": "rd1",
+     "ref": "RD1",
+     "name": "Inseritore a contatti",
+     "value": "lettore",
+     "kind": "keyreader",
+     "shape": "keyreader",
+     "polar": true,
+     "guide": "La fessura in cui si infila la chiavetta: i contatti leggono le sue resistenze.",
+     "simple": "È la serratura elettrica in cui si infila la chiavetta: legge i suoi contatti.",
+     "why": "Contatti puliti e allineati sono metà della precisione della misura.",
+     "group": 1,
+     "slot": "rd1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fessura in alto",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 257,
+      "y": 10,
+      "w": 204,
+      "h": 74,
+      "labelX": 263,
+      "labelY": 69,
+      "label": "RD1 · lettore",
+      "sub": ""
+     }
+    },
+    {
+     "id": "key1",
+     "ref": "KEY1",
+     "name": "Chiavetta elettronica",
+     "value": "a contatti",
+     "kind": "key",
+     "shape": "key",
+     "polar": true,
+     "guide": "Lunga e sottile, con contatti laterali: dentro porta le resistenze del codice.",
+     "simple": "È una password fatta di resistenze: la centrale la riconosce misurandola.",
+     "why": "Nessuna batteria nella chiave: è la centrale a misurarla quando la inserisci.",
+     "group": 1,
+     "slot": "key1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "contatti verso il lettore",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1115,
+      "y": 13,
+      "w": 216,
+      "h": 74,
+      "labelX": 1121,
+      "labelY": 72,
+      "label": "KEY1 · a contatti",
+      "sub": ""
+     }
+    },
+    {
+     "id": "rk1",
+     "ref": "RK1",
+     "name": "Resistenza chiave",
+     "value": "4,7 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "È il valore principale del codice resistivo della chiave giusta.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Un valore preciso, riconosciuto solo se cade nella finestra prevista.",
+     "group": 1,
+     "slot": "rk1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 677,
+      "y": 124,
+      "w": 204,
+      "h": 74,
+      "labelX": 683,
+      "labelY": 183,
+      "label": "RK1 · 4,7 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "rk2",
+     "ref": "RK2",
+     "name": "Resistenza chiave",
+     "value": "10 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Seconda resistenza del codice: insieme alla prima forma la firma della chiave.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Due valori da indovinare insieme rendono la chiave molto più difficile da imitare.",
+     "group": 1,
+     "slot": "rk2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 256,
+      "y": 226,
+      "w": 204,
+      "h": 74,
+      "labelX": 262,
+      "labelY": 285,
+      "label": "RK2 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza partitore",
+     "value": "10 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con le resistenze della chiave forma il partitore da misurare.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "La tensione al centro del partitore racconta il valore della chiave.",
+     "group": 1,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1114,
+      "y": 229,
+      "w": 216,
+      "h": 74,
+      "labelX": 1120,
+      "labelY": 288,
+      "label": "R1 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c3",
+     "ref": "C3",
+     "name": "Condensatore filtro misura",
+     "value": "100 nF",
+     "kind": "cap-c",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Rende stabile la misura mentre la chiave entra nei contatti.",
+     "simple": "È una vaschetta piccola e veloce: toglie i disturbi rapidi vicino agli integrati.",
+     "why": "Evita riconoscimenti a metà durante l’inserimento.",
+     "group": 1,
+     "slot": "c3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 676,
+      "y": 340,
+      "w": 204,
+      "h": 74,
+      "labelX": 682,
+      "labelY": 399,
+      "label": "C3 · 100 nF",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Riconoscimento e memoria",
+   "guide": "Il comparatore giudica la misura; la memoria ricorda inserito o disinserito.",
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "Inserisci la chiave giusta e misura il punto B.",
+    "question": "Con la chiave giusta riconosciuta, il punto B sarà circa…",
+    "options": [
+     "0 V",
+     "2,5 V",
+     "5 V"
+    ],
+    "correct": 2,
+    "good": "Circa 5 V: chiave dentro la finestra",
+    "bad": "Il punto B resta basso anche con la chiave giusta.",
+    "explain": "Il comparatore alza l’uscita solo se la misura cade dentro la finestra prevista."
+   },
+   "parts": [
+    {
+     "id": "u1",
+     "ref": "U1",
+     "name": "Comparatore finestra",
+     "value": "LM358",
+     "kind": "ic8",
+     "shape": "ic8",
+     "polar": true,
+     "guide": "Confronta la misura della chiave con i limiti della finestra prevista.",
+     "simple": "È un piccolo giudice elettronico: confronta segnali e decide.",
+     "why": "Due comparatori in un contenitore: uno per il limite basso, uno per l’alto.",
+     "group": 2,
+     "slot": "u1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 463,
+      "y": 13,
+      "w": 204,
+      "h": 74,
+      "labelX": 469,
+      "labelY": 72,
+      "label": "U1 · LM358",
+      "sub": ""
+     }
+    },
+    {
+     "id": "u2",
+     "ref": "U2",
+     "name": "Memoria di stato",
+     "value": "CD4013",
+     "kind": "ic14",
+     "shape": "ic14",
+     "polar": false,
+     "guide": "A ogni chiave giusta cambia stato e lo ricorda: inserito o disinserito.",
+     "simple": "Un piccolo cervello con quattordici piedini: dentro ci sono porte logiche già pronte.",
+     "why": "Un flip-flop è la memoria minima: un bit, ma tenuto con fermezza.",
+     "group": 2,
+     "slot": "u2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 42,
+      "y": 124,
+      "w": 204,
+      "h": 74,
+      "labelX": 48,
+      "labelY": 183,
+      "label": "U2 · CD4013",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza soglia alta",
+     "value": "47 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Fissa il limite alto della finestra di riconoscimento.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Oltre questo limite la chiave viene rifiutata.",
+     "group": 2,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 900,
+      "y": 118,
+      "w": 204,
+      "h": 74,
+      "labelX": 906,
+      "labelY": 177,
+      "label": "R2 · 47 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza soglia bassa",
+     "value": "47 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Fissa il limite basso della finestra di riconoscimento.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Sotto questo limite la chiave viene rifiutata: la finestra è stretta apposta.",
+     "group": 2,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 462,
+      "y": 229,
+      "w": 204,
+      "h": 74,
+      "labelX": 468,
+      "labelY": 288,
+      "label": "R3 · 47 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza ritardo",
+     "value": "100 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con il condensatore stabilisce i ritardi di uscita e ingresso.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Una resistenza grande carica il condensatore con calma: ecco il tempo per uscire.",
+     "group": 2,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 41,
+      "y": 340,
+      "w": 204,
+      "h": 74,
+      "labelX": 47,
+      "labelY": 399,
+      "label": "R4 · 100 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c4",
+     "ref": "C4",
+     "name": "Condensatore ritardo",
+     "value": "47 µF",
+     "kind": "cap-e",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Si carica lentamente e misura i secondi di ritardo.",
+     "simple": "È una piccola vaschetta di carica: si riempie e si svuota, smorzando variazioni e disturbi.",
+     "why": "La sua carica lenta è l’orologio dei ritardi di ingresso e uscita.",
+     "group": 2,
+     "slot": "c4",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "striscia e segno −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 899,
+      "y": 334,
+      "w": 204,
+      "h": 74,
+      "labelX": 905,
+      "labelY": 393,
+      "label": "C4 · 47 µF",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Porta e sirena",
+   "guide": "Il reed sente la porta; se l’antifurto è inserito e il ritardo scade, la sirena suona.",
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "Ad antifurto inserito, apri la porta e aspetta il ritardo: misura la sirena.",
+    "question": "Durante l’allarme, alla sirena ci saranno circa…",
+    "options": [
+     "0 V",
+     "5 V",
+     "12 V"
+    ],
+    "correct": 2,
+    "good": "Circa 12 V: sirena in funzione",
+    "bad": "Sirena senza tensione anche dopo il ritardo.",
+    "explain": "Il transistor chiude il ritorno della sirena e le lascia quasi tutti i 12 V."
+   },
+   "parts": [
+    {
+     "id": "s1",
+     "ref": "S1",
+     "name": "Contatto reed",
+     "value": "porta",
+     "kind": "reed",
+     "shape": "reed",
+     "polar": false,
+     "guide": "Si chiude col magnete vicino: porta chiusa. Si apre allontanandolo.",
+     "simple": "Un contatto che si chiude quando il magnete è vicino: sente la porta senza toccarla.",
+     "why": "Nessun contatto meccanico da consumare: lo comanda il campo magnetico.",
+     "group": 3,
+     "slot": "s1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "verso del magnete",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 686,
+      "y": 16,
+      "w": 204,
+      "h": 74,
+      "labelX": 692,
+      "labelY": 75,
+      "label": "S1 · porta",
+      "sub": ""
+     }
+    },
+    {
+     "id": "m1",
+     "ref": "M1",
+     "name": "Magnete porta",
+     "value": "N/S",
+     "kind": "magnet",
+     "shape": "magnet",
+     "polar": true,
+     "guide": "Sta sulla parte mobile della porta, di fronte al reed.",
+     "simple": "È la calamita sulla parte mobile della porta: avvicinandosi chiude il reed.",
+     "why": "Quando la porta si apre, il magnete si allontana e il reed se ne accorge.",
+     "group": 3,
+     "slot": "m1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "poli N / S",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 248,
+      "y": 118,
+      "w": 204,
+      "h": 74,
+      "labelX": 254,
+      "labelY": 177,
+      "label": "M1 · N/S",
+      "sub": ""
+     }
+    },
+    {
+     "id": "q1",
+     "ref": "Q1",
+     "name": "Transistor sirena",
+     "value": "BC337",
+     "kind": "transistor",
+     "shape": "transistor",
+     "polar": true,
+     "guide": "Comanda la corrente della sirena con il piccolo segnale logico.",
+     "simple": "Un piccolo segnale comanda un rubinetto più grande: così la logica muove carichi veri.",
+     "why": "La logica decide, il transistor fa il lavoro pesante.",
+     "group": 3,
+     "slot": "q1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "lato piatto e piedini E-B-C",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1123,
+      "y": 121,
+      "w": 216,
+      "h": 74,
+      "labelX": 1129,
+      "labelY": 180,
+      "label": "Q1 · BC337",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r5",
+     "ref": "R5",
+     "name": "Resistenza di base",
+     "value": "4,7 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente nella base del transistor.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Abbastanza per accenderlo bene, senza stressare la logica.",
+     "group": 3,
+     "slot": "r5",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 685,
+      "y": 232,
+      "w": 204,
+      "h": 74,
+      "labelX": 691,
+      "labelY": 291,
+      "label": "R5 · 4,7 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sir1",
+     "ref": "SIR1",
+     "name": "Sirena",
+     "value": "12 V",
+     "kind": "siren",
+     "shape": "siren",
+     "polar": true,
+     "guide": "Suona forte quando l’allarme parte dopo il ritardo di ingresso.",
+     "simple": "È la voce forte dell’allarme: suona solo quando la centrale decide.",
+     "why": "Dodici volt e un suono inconfondibile: è la voce della centrale.",
+     "group": 3,
+     "slot": "sir1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "segno +",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 247,
+      "y": 334,
+      "w": 204,
+      "h": 74,
+      "labelX": 253,
+      "labelY": 393,
+      "label": "SIR1 · 12 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led1",
+     "ref": "LED1",
+     "name": "LED di stato",
+     "value": "rosso",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Acceso ad antifurto inserito, lampeggia se la chiave viene rifiutata.",
+     "simple": "È una spia luminosa: dice a colpo d’occhio in che stato è il circuito.",
+     "why": "Dice lo stato a colpo d’occhio, anche da lontano.",
+     "group": 3,
+     "slot": "led1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "gambo lungo = +",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1122,
+      "y": 337,
+      "w": 216,
+      "h": 74,
+      "labelX": 1128,
+      "labelY": 396,
+      "label": "LED1 · rosso",
+      "sub": ""
+     }
+    }
+   ]
+  }
+ ]
+}

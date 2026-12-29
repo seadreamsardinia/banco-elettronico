@@ -1,0 +1,1052 @@
+{
+ "id": "quadro-led-animale",
+ "num": 5,
+ "file": "05-quadro-led-animale.json",
+ "title": "Quadro LED animale",
+ "subtitle": "Una matrice 8×8 da disegnare e animare",
+ "color": "#8a6fc9",
+ "icon": "matrix",
+ "behavior": "quadro",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci un quadro luminoso 8×8: scegli un animale, modificalo cella per cella e fallo muovere con due fotogrammi.",
+ "schema": [
+  "5 V",
+  "NE555: orologio",
+  "CD4017: scansione righe",
+  "ULN2803 + resistenze colonne",
+  "Matrice LED 8×8"
+ ],
+ "groups": [
+  {
+   "title": "Alimentazione",
+   "guide": "Energia a 5 V, protetta e filtrata.",
+   "parts": [
+    {
+     "id": "j1",
+     "ref": "J1",
+     "name": "Ingresso alimentazione",
+     "value": "5 V",
+     "kind": "morsetto",
+     "shape": "terminal",
+     "polar": true,
+     "guide": "Riceve i 5 V simulati per logica e matrice.",
+     "simple": "È il punto ordinato in cui un collegamento entra o esce dalla scheda.",
+     "why": "Rende il collegamento riconoscibile e riduce il rischio di scambiare positivo e massa.",
+     "group": 0,
+     "slot": "j1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "rosso + / nero −",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 48,
+      "y": 34,
+      "w": 118,
+      "h": 80,
+      "labelX": 52,
+      "labelY": 120,
+      "label": "J1",
+      "sub": "ingresso 5 V"
+     }
+    },
+    {
+     "id": "f1",
+     "ref": "F1",
+     "name": "Fusibile",
+     "value": "1 A",
+     "kind": "fusibile",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge la scheda se la corrente diventa eccessiva.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "La corrente nominale sta sopra il consumo normale e sotto quella che potrebbe danneggiare scheda e collegamenti.",
+     "group": 0,
+     "slot": "f1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 13.49,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 190,
+      "y": 48,
+      "w": 190,
+      "h": 44,
+      "labelX": 252,
+      "labelY": 102,
+      "label": "F1 · 1 A",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "5 V",
+     "kind": "interruttore",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne il quadro.",
+     "simple": "Apre o chiude il passaggio della corrente, come una porta sul percorso elettrico.",
+     "why": "È adatto alla bassa tensione e alla corrente del kit, con un comando grande e chiaro.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 25.77,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 404,
+      "y": 48,
+      "w": 78,
+      "h": 89,
+      "labelX": 400,
+      "labelY": 144,
+      "label": "SW1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore elettrolitico",
+     "value": "470 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Rende più regolare l’alimentazione quando molti LED si accendono.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 0,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 38.06,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 506,
+      "y": 24,
+      "w": 98,
+      "h": 114,
+      "labelX": 612,
+      "labelY": 44,
+      "label": "C1",
+      "sub": "470 µF"
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura l’alimentazione della scheda.",
+    "question": "Sul ramo a 5 V ti aspetti…",
+    "options": [
+     "0 V",
+     "3,3 V",
+     "5 V"
+    ],
+    "correct": 2,
+    "good": "5,0 V",
+    "bad": "Tensione assente o molto diversa da 5 V.",
+    "explain": "I 5 V alimentano orologio, contatore, driver e matrice."
+   }
+  },
+  {
+   "title": "Orologio",
+   "guide": "NE555 batte il tempo della scansione.",
+   "parts": [
+    {
+     "id": "ic1",
+     "ref": "IC1",
+     "name": "Timer",
+     "value": "NE555",
+     "kind": "integrato",
+     "shape": "ic8",
+     "polar": true,
+     "guide": "Genera gli impulsi che fanno avanzare le righe della matrice.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 1,
+     "slot": "ic1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": true,
+     "layout": {
+      "x": 50.35,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 676,
+      "y": 42,
+      "w": 168,
+      "h": 92,
+      "labelX": 706,
+      "labelY": 140,
+      "label": "IC1 · NE555",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza",
+     "value": "10 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con il trimmer e il condensatore fissa la velocità degli impulsi.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 1,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 62.64,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 868,
+      "y": 58,
+      "w": 140,
+      "h": 50,
+      "labelX": 888,
+      "labelY": 116,
+      "label": "R1 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "rv1",
+     "ref": "RV1",
+     "name": "Trimmer di velocità",
+     "value": "100 kΩ",
+     "kind": "trimmer",
+     "shape": "trimmer",
+     "polar": false,
+     "guide": "Regola la velocità di scansione e animazione.",
+     "simple": "È una manopola di regolazione fine: girandola si sposta il punto in cui il circuito decide.",
+     "why": "Il campo di regolazione permette di trovare la soglia giusta senza rendere la manovra troppo sensibile.",
+     "group": 1,
+     "slot": "rv1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 74.92,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1032,
+      "y": 42,
+      "w": 112,
+      "h": 90,
+      "labelX": 1030,
+      "labelY": 138,
+      "label": "RV1 · 100 kΩ",
+      "sub": "trimmer"
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore temporizzatore",
+     "value": "100 nF",
+     "kind": "condensatore",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Si carica e scarica a ogni impulso di NE555.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 1,
+     "slot": "c2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 87.21,
+      "y": 0.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1168,
+      "y": 42,
+      "w": 76,
+      "h": 70,
+      "labelX": 1164,
+      "labelY": 118,
+      "label": "C2 · 100 nF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c3",
+     "ref": "C3",
+     "name": "Condensatore di controllo",
+     "value": "10 nF",
+     "kind": "condensatore",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Rende più stabile il funzionamento di NE555.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 1,
+     "slot": "c3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1262,
+      "y": 42,
+      "w": 76,
+      "h": 70,
+      "labelX": 1260,
+      "labelY": 118,
+      "label": "C3 · 10 nF",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "Misura la frequenza degli impulsi NE555 in scansione normale.",
+    "question": "La scansione normale batterà circa a…",
+    "options": [
+     "0 Hz",
+     "50 Hz",
+     "740 Hz"
+    ],
+    "correct": 2,
+    "good": "Circa 740 Hz",
+    "bad": "Impulsi assenti o frequenza molto diversa.",
+    "explain": "NE555 batte il tempo: abbastanza in fretta perché le righe sembrino accese insieme."
+   }
+  },
+  {
+   "title": "Scansione righe",
+   "guide": "CD4017 accende una riga dopo l’altra, così in fretta da sembrare tutte insieme.",
+   "parts": [
+    {
+     "id": "ic2",
+     "ref": "IC2",
+     "name": "Contatore",
+     "value": "CD4017",
+     "kind": "integrato",
+     "shape": "ic16",
+     "polar": true,
+     "guide": "A ogni impulso attiva la riga successiva della matrice.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 2,
+     "slot": "ic2",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": true,
+     "layout": {
+      "x": 13.49,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 216,
+      "y": 196,
+      "w": 190,
+      "h": 92,
+      "labelX": 246,
+      "labelY": 294,
+      "label": "IC2 · CD4017",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c4",
+     "ref": "C4",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "condensatore",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Filtra l’alimentazione vicino a CD4017.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 2,
+     "slot": "c4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 25.77,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 430,
+      "y": 204,
+      "w": 76,
+      "h": 70,
+      "labelX": 426,
+      "labelY": 280,
+      "label": "C4 · 100 nF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza di reset",
+     "value": "10 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Aiuta CD4017 a ripartire dalla prima riga dopo l’ottava.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 38.06,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 52,
+      "y": 224,
+      "w": 140,
+      "h": 50,
+      "labelX": 72,
+      "labelY": 280,
+      "label": "R2 · 10 kΩ",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "Misura una riga attiva durante la scansione.",
+    "question": "Sulla riga attiva, affondata dal driver, ti aspetti circa…",
+    "options": [
+     "circa 1 V",
+     "circa 2,5 V",
+     "circa 5 V"
+    ],
+    "correct": 0,
+    "good": "Circa 1,0 V sulla riga attiva",
+    "bad": "Nessuna riga sale, oppure resta sempre la stessa.",
+    "explain": "ULN2803 chiude la riga verso massa: sulla riga attiva resta circa la caduta del Darlington, intorno a 1 V."
+   }
+  },
+  {
+   "title": "Matrice e driver righe",
+   "guide": "Il driver comanda le colonne; ogni resistenza limita la corrente dei LED.",
+   "parts": [
+    {
+     "id": "u1",
+     "ref": "U1",
+     "name": "Driver",
+     "value": "ULN2803",
+     "kind": "integrato",
+     "shape": "ic16",
+     "polar": true,
+     "guide": "Chiude verso massa le righe della matrice, una dopo l’altra, sopportando la corrente dei LED.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 3,
+     "slot": "u1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": true,
+     "layout": {
+      "x": 50.35,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 530,
+      "y": 196,
+      "w": 190,
+      "h": 92,
+      "labelX": 560,
+      "labelY": 294,
+      "label": "U1 · ULN2803",
+      "sub": ""
+     }
+    },
+    {
+     "id": "mx1",
+     "ref": "MX1",
+     "name": "Matrice LED",
+     "value": "8×8",
+     "kind": "uscita",
+     "shape": "matrix",
+     "polar": true,
+     "guide": "Sessantaquattro punti luminosi disegnano l’animale.",
+     "simple": "È la parte che rende visibile o utile il lavoro del circuito.",
+     "why": "È dimensionata per essere osservata con chiarezza senza chiedere troppa corrente all’alimentazione.",
+     "group": 3,
+     "slot": "mx1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "tacca / piedino 1",
+     "similar": false,
+     "layout": {
+      "x": 62.64,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 744,
+      "y": 176,
+      "w": 185,
+      "h": 150,
+      "labelX": 772,
+      "labelY": 332,
+      "label": "MX1 · matrice 8×8",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza colonna 1",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 1 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 74.92,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 954,
+      "y": 224,
+      "w": 140,
+      "h": 50,
+      "labelX": 974,
+      "labelY": 280,
+      "label": "R3 · 220 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza colonna 2",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 2 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 87.21,
+      "y": 31.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1118,
+      "y": 224,
+      "w": 140,
+      "h": 50,
+      "labelX": 1138,
+      "labelY": 280,
+      "label": "R4 · 220 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r5",
+     "ref": "R5",
+     "name": "Resistenza colonna 3",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 3 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r5",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 76,
+      "y": 352,
+      "w": 140,
+      "h": 50,
+      "labelX": 96,
+      "labelY": 408,
+      "label": "R5 · 220 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r6",
+     "ref": "R6",
+     "name": "Resistenza colonna 4",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 4 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r6",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 13.49,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 232,
+      "y": 352,
+      "w": 140,
+      "h": 50,
+      "labelX": 252,
+      "labelY": 408,
+      "label": "R6 · 220 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r7",
+     "ref": "R7",
+     "name": "Resistenza colonna 5",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 5 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r7",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 25.77,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 388,
+      "y": 352,
+      "w": 140,
+      "h": 50,
+      "labelX": 408,
+      "labelY": 408,
+      "label": "R7 · 220 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r8",
+     "ref": "R8",
+     "name": "Resistenza colonna 6",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 6 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r8",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 38.06,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 544,
+      "y": 352,
+      "w": 140,
+      "h": 50,
+      "labelX": 564,
+      "labelY": 408,
+      "label": "R8 · 220 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r9",
+     "ref": "R9",
+     "name": "Resistenza colonna 7",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 7 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r9",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 50.35,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 700,
+      "y": 352,
+      "w": 140,
+      "h": 50,
+      "labelX": 720,
+      "labelY": 408,
+      "label": "R9 · 220 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r10",
+     "ref": "R10",
+     "name": "Resistenza colonna 8",
+     "value": "220 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente della colonna 8 della matrice.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r10",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 62.64,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 856,
+      "y": 352,
+      "w": 140,
+      "h": 50,
+      "labelX": 872,
+      "labelY": 408,
+      "label": "R10 · 220 Ω",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "Misura la tensione su una resistenza di colonna con LED acceso.",
+    "question": "Su una resistenza da 220 Ω con LED acceso cadranno circa…",
+    "options": [
+     "0 V",
+     "2 V",
+     "5 V"
+    ],
+    "correct": 1,
+    "good": "Circa 2,0 V",
+    "bad": "Caduta assente o uguale a tutta l’alimentazione.",
+    "explain": "La resistenza si prende una parte dei 5 V e lascia al LED la sua tensione di lavoro."
+   }
+  },
+  {
+   "title": "Figura e comandi",
+   "guide": "La cartuccia contiene il disegno; i comandi scelgono luminosità e movimento.",
+   "parts": [
+    {
+     "id": "fig1",
+     "ref": "FIG1",
+     "name": "Cartuccia figura",
+     "value": "animale",
+     "kind": "modulo",
+     "shape": "cartridge",
+     "polar": true,
+     "guide": "Ricorda il disegno e lo presenta riga per riga alle colonne; cambiarla non richiede di rimontare il kit.",
+     "simple": "È un piccolo blocco già pronto che svolge un compito preciso dentro il kit.",
+     "why": "È dimensionato per la tensione del kit e semplifica una funzione che richiederebbe molti pezzi.",
+     "group": 4,
+     "slot": "fig1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca di inserimento",
+     "similar": false,
+     "layout": {
+      "x": 74.92,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1012,
+      "y": 338,
+      "w": 130,
+      "h": 74,
+      "labelX": 1014,
+      "labelY": 418,
+      "label": "FIG1 · animale",
+      "sub": ""
+     }
+    },
+    {
+     "id": "rv2",
+     "ref": "RV2",
+     "name": "Selettore luminosità",
+     "value": "bassa / media / alta",
+     "kind": "trimmer",
+     "shape": "trimmer",
+     "polar": false,
+     "guide": "Regola la luminosità con impulsi PWM simulati, senza abbagliare.",
+     "simple": "È una manopola di regolazione fine: girandola si sposta il punto in cui il circuito decide.",
+     "why": "Il campo di regolazione permette di trovare la soglia giusta senza rendere la manovra troppo sensibile.",
+     "group": 4,
+     "slot": "rv2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 87.21,
+      "y": 62.8,
+      "w": 11.59,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1164,
+      "y": 338,
+      "w": 104,
+      "h": 74,
+      "labelX": 1162,
+      "labelY": 418,
+      "label": "RV2 · luminosità",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 5",
+    "prompt": "Misura la corrente totale con luminosità media.",
+    "question": "Con animale acceso e luminosità media, la corrente sarà circa…",
+    "options": [
+     "0 A",
+     "0,04 A",
+     "1 A"
+    ],
+    "correct": 1,
+    "good": "Circa 0,04 A",
+    "bad": "Corrente assente o molto più alta del previsto.",
+    "explain": "La scansione accende una riga alla volta: la corrente media dell’animale resta di poche decine di milliampere."
+   }
+  }
+ ],
+ "testpoints": [
+  {
+   "id": "v5",
+   "label": "+5 V · Alimentazione",
+   "expected": "Circa 5 V continui con interruttore acceso.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "A",
+   "label": "A · Impulsi NE555",
+   "expected": "Frequenza degli impulsi: più alta con scansione normale, bassa in scansione didattica.",
+   "fn": "Hz"
+  },
+  {
+   "id": "B",
+   "label": "B · Riga attiva",
+   "expected": "Circa 1 V sulla riga attiva affondata da ULN2803; le righe inattive stanno più alte.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Comando colonna",
+   "expected": "Circa 0–5 V secondo i LED accesi nella riga.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Corrente totale",
+   "expected": "Poche decine di milliampere con animale acceso; cresce con luminosità e prova tutti LED.",
+   "fn": "A"
+  },
+  {
+   "id": "E",
+   "label": "E · Resistenza colonna",
+   "expected": "Circa 1,8–2,2 V ai capi di una resistenza con LED acceso.",
+   "fn": "Vdc"
+  }
+ ],
+ "fault": {
+  "slot": "u1",
+  "title": "Una riga sempre spenta",
+  "symptom": "Manca una striscia orizzontale completa, qualunque animale scegli.",
+  "hints": [
+   "Osserva il sintomo: manca sempre la stessa riga, anche cambiando animale. Non è il disegno.",
+   "Controlla il gruppo matrice e driver: una riga intera dipende da un solo canale di comando.",
+   "Misura B durante la scansione e confronta la riga spenta con le altre.",
+   "Se l’impulso arriva ma la riga non si accende, il canale del driver non conduce.",
+   "Un canale di ULN2803 è interrotto: sostituisci il driver con il ricambio e ripeti la prova tutti LED."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Impulsi orologio",
+   "question": "Dove devono andare gli impulsi del NE555?",
+   "options": [
+    {
+     "id": "colonne",
+     "label": "Direttamente alle colonne della matrice",
+     "correct": false,
+     "consequence": "Gli impulsi devono far avanzare le righe, non accendere le colonne a caso."
+    },
+    {
+     "id": "clock",
+     "label": "All’ingresso clock del CD4017",
+     "correct": true,
+     "consequence": "Ogni impulso fa avanzare il contatore alla riga successiva."
+    },
+    {
+     "id": "alim",
+     "label": "Al +5 V",
+     "correct": false,
+     "consequence": "L’uscita del timer non deve essere collegata all’alimentazione."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Reset scansione",
+   "question": "Quando deve resettarsi il CD4017?",
+   "options": [
+    {
+     "id": "sempre",
+     "label": "Sempre, tenendo reset al +5 V",
+     "correct": false,
+     "consequence": "Il contatore resterebbe fermo e non scansionerebbe le righe."
+    },
+    {
+     "id": "mai",
+     "label": "Mai, tenendo reset a massa",
+     "correct": false,
+     "consequence": "Dopo l’ottava riga continuerebbe oltre la matrice."
+    },
+    {
+     "id": "ottava",
+     "label": "Dopo l’ottava riga",
+     "correct": true,
+     "consequence": "Finita l’ultima riga, il contatore riparte dalla prima: la scansione ricomincia."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Imposta luminosità media, scansione normale e velocità normale: animale leggibile senza abbagliare."
+ },
+ "precheck": [
+  "F1 fusibile 1 A presente",
+  "IC1, IC2, U1 e MX1: tacca/piedino 1 ricontrollati",
+  "JP1/JP2: clock CD4017 e reset dopo ottava riga",
+  "J1 alimentazione 5 V: + e − nel verso giusto"
+ ],
+ "rail": "+5 V"
+}

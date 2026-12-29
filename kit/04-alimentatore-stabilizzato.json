@@ -1,0 +1,930 @@
+{
+ "id": "alimentatore-stabilizzato",
+ "num": 4,
+ "file": "04-alimentatore-stabilizzato.json",
+ "title": "Alimentatore stabilizzato",
+ "subtitle": "Da bassa tensione alternata a uscita regolabile",
+ "color": "#b84a39",
+ "icon": "psu",
+ "behavior": "alimentatore",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci un alimentatore da banco simulato: ingresso già in bassa tensione alternata, uscita continua regolabile circa 3–12 V. Nessun collegamento alla rete domestica.",
+ "schema": [
+  "Ingresso 15 V AC simulato",
+  "Ponte raddrizzatore",
+  "Condensatore di filtro",
+  "LM317 regolabile",
+  "Uscita 3–12 V + carico"
+ ],
+ "groups": [
+  {
+   "title": "Ingresso e raddrizzamento",
+   "guide": "L’ingresso è già bassa tensione alternata simulata: niente rete domestica.",
+   "parts": [
+    {
+     "id": "f1",
+     "ref": "F1",
+     "name": "Fusibile d’ingresso",
+     "value": "1 A",
+     "kind": "fusibile",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge l’ingresso in bassa tensione.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "La corrente nominale sta sopra il consumo normale e sotto quella che potrebbe danneggiare scheda e collegamenti.",
+     "group": 0,
+     "slot": "f1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 196,
+      "y": 48,
+      "w": 205,
+      "h": 47,
+      "labelX": 262,
+      "labelY": 104,
+      "label": "F1 · 1 A",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "bassa tensione",
+     "kind": "interruttore",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne l’alimentatore simulato.",
+     "simple": "Apre o chiude il passaggio della corrente, come una porta sul percorso elettrico.",
+     "why": "È adatto alla bassa tensione e alla corrente del kit, con un comando grande e chiaro.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 15.24,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 424,
+      "y": 48,
+      "w": 78,
+      "h": 89,
+      "labelX": 420,
+      "labelY": 144,
+      "label": "SW1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "j1",
+     "ref": "J1",
+     "name": "Morsetti d’ingresso",
+     "value": "15 V AC",
+     "kind": "morsetto",
+     "shape": "terminal",
+     "polar": false,
+     "guide": "Riceve solo bassa tensione alternata già preparata da un secondario isolato: niente rete domestica, niente + e − sull’alternata.",
+     "simple": "È il punto ordinato in cui un collegamento entra o esce dalla scheda.",
+     "why": "Rende il collegamento riconoscibile e riduce il rischio di scambiare positivo e massa.",
+     "group": 0,
+     "slot": "j1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "~ ~ · bassa tensione alternata isolata",
+     "similar": true,
+     "layout": {
+      "x": 29.29,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 48,
+      "y": 34,
+      "w": 124,
+      "h": 80,
+      "labelX": 52,
+      "labelY": 120,
+      "label": "J1",
+      "sub": "ingresso 15 V AC"
+     }
+    },
+    {
+     "id": "br1",
+     "ref": "BR1",
+     "name": "Ponte raddrizzatore",
+     "value": "2 A",
+     "kind": "diodo",
+     "shape": "bridge",
+     "polar": true,
+     "guide": "Trasforma l’alternata in tensione pulsante sempre dello stesso verso.",
+     "simple": "È una strada a senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Il tipo scelto regge la tensione e la corrente di questo punto e reagisce abbastanza in fretta.",
+     "group": 0,
+     "slot": "br1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "segni ~ ~ + −",
+     "similar": false,
+     "layout": {
+      "x": 43.33,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 526,
+      "y": 36,
+      "w": 118,
+      "h": 96,
+      "labelX": 528,
+      "labelY": 138,
+      "label": "BR1 · ponte 2 A",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura il picco dopo il ponte, prima del filtro.",
+    "question": "Con 15 V AC in ingresso, il picco raddrizzato sarà circa…",
+    "options": [
+     "0 V",
+     "15 V",
+     "19–20 V"
+    ],
+    "correct": 2,
+    "good": "Picco circa 19,8 V, pulsante",
+    "bad": "Picco assente o molto più basso.",
+    "explain": "Il ponte ribalta le semionde: il picco è circa 15 × 1,41 meno le cadute dei diodi."
+   }
+  },
+  {
+   "title": "Filtro",
+   "guide": "Il grande condensatore è la vasca che riempie i vuoti tra un impulso e l’altro.",
+   "parts": [
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore elettrolitico",
+     "value": "2200 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Livella la tensione raddrizzata prima del regolatore.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 1,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 668,
+      "y": 20,
+      "w": 108,
+      "h": 124,
+      "labelX": 784,
+      "labelY": 42,
+      "label": "C1",
+      "sub": "2200 µF"
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "condensatore",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Filtra i disturbi rapidi vicino al regolatore.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 1,
+     "slot": "c2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 71.41,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 846,
+      "y": 42,
+      "w": 82,
+      "h": 76,
+      "labelX": 848,
+      "labelY": 124,
+      "label": "C2 · 100 nF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza di scarica",
+     "value": "4,7 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Scarica lentamente il grande condensatore a kit spento.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 1,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 85.46,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 952,
+      "y": 58,
+      "w": 150,
+      "h": 54,
+      "labelX": 970,
+      "labelY": 120,
+      "label": "R1 · 4,7 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led1",
+     "ref": "LED1",
+     "name": "LED ambra",
+     "value": "5 mm",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Segnala la presenza della tensione non stabilizzata.",
+     "simple": "È una piccola lampada che si accende quando la corrente lo attraversa nel verso giusto; la resistenza vicina lo protegge.",
+     "why": "La resistenza in serie è calcolata per una luce ben visibile ma non abbagliante e per non stressare il LED.",
+     "group": 1,
+     "slot": "led1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "gamba lunga / segno +",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1126,
+      "y": 34,
+      "w": 58,
+      "h": 89,
+      "labelX": 1108,
+      "labelY": 130,
+      "label": "LED1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza",
+     "value": "4,7 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente del LED d’ingresso.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 1,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 15.24,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1206,
+      "y": 58,
+      "w": 132,
+      "h": 48,
+      "labelX": 1212,
+      "labelY": 114,
+      "label": "R2 · 4,7 kΩ",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "Misura la tensione continua sul grande condensatore.",
+    "question": "Dopo il filtro, la tensione grezza sarà circa…",
+    "options": [
+     "0 V",
+     "9 V",
+     "19 V"
+    ],
+    "correct": 2,
+    "good": "Circa 19 V continui, con piccola ondulazione",
+    "bad": "Tensione bassa o ondulazione molto grande.",
+    "explain": "Il grande elettrolitico riempie i vuoti tra un impulso e l’altro e prepara margine per LM317."
+   }
+  },
+  {
+   "title": "Regolazione",
+   "guide": "LM317 mantiene l’uscita scelta, finché l’ingresso gli lascia margine.",
+   "parts": [
+    {
+     "id": "u1",
+     "ref": "U1",
+     "name": "Regolatore regolabile",
+     "value": "LM317",
+     "kind": "integrato",
+     "shape": "regulator",
+     "polar": true,
+     "guide": "Mantiene l’uscita scelta. Attenzione didattica: l’aletta è collegata all’uscita, non a massa.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 2,
+     "slot": "u1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "faccia stampata: ADJ-OUT-IN · aletta = uscita",
+     "similar": false,
+     "layout": {
+      "x": 29.29,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 60,
+      "y": 190,
+      "w": 100,
+      "h": 112,
+      "labelX": 58,
+      "labelY": 308,
+      "label": "U1 · LM317",
+      "sub": ""
+     }
+    },
+    {
+     "id": "hs1",
+     "ref": "HS1",
+     "name": "Aletta di raffreddamento",
+     "value": "alluminio",
+     "kind": "modulo",
+     "shape": "heatsink",
+     "polar": false,
+     "guide": "Aiuta LM317 a smaltire il calore: più differenza tra ingresso e uscita e più corrente significano più watt da dissipare.",
+     "simple": "È un piccolo blocco già pronto che svolge un compito preciso dentro il kit.",
+     "why": "È dimensionato per la tensione del kit e semplifica una funzione che richiederebbe molti pezzi.",
+     "group": 2,
+     "slot": "hs1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 43.33,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 184,
+      "y": 190,
+      "w": 120,
+      "h": 112,
+      "labelX": 182,
+      "labelY": 308,
+      "label": "HS1 · aletta",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza di riferimento",
+     "value": "240 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con il potenziometro fissa la tensione d’uscita di LM317.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 328,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 352,
+      "labelY": 284,
+      "label": "R3 · 240 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "rv1",
+     "ref": "RV1",
+     "name": "Potenziometro",
+     "value": "2 kΩ + 330 Ω",
+     "kind": "trimmer",
+     "shape": "trimmer",
+     "polar": false,
+     "guide": "Sceglie l’uscita circa da 3 a 12 V insieme alla resistenza di riferimento e al fine corsa.",
+     "simple": "È una manopola di regolazione fine: girandola si sposta il punto in cui il circuito decide.",
+     "why": "Il campo di regolazione permette di trovare la soglia giusta senza rendere la manovra troppo sensibile.",
+     "group": 2,
+     "slot": "rv1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 71.41,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 502,
+      "y": 196,
+      "w": 122,
+      "h": 98,
+      "labelX": 500,
+      "labelY": 300,
+      "label": "RV1 · 2 kΩ",
+      "sub": "trimmer"
+     }
+    },
+    {
+     "id": "c3",
+     "ref": "C3",
+     "name": "Condensatore di regolazione",
+     "value": "10 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Rende più pulita la regolazione e riduce il ripple.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 2,
+     "slot": "c3",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 85.46,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 648,
+      "y": 196,
+      "w": 96,
+      "h": 112,
+      "labelX": 652,
+      "labelY": 313,
+      "label": "C3 · 10 µF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c4",
+     "ref": "C4",
+     "name": "Condensatore d’uscita",
+     "value": "100 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Stabilizza l’uscita quando il carico cambia.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 2,
+     "slot": "c4",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 768,
+      "y": 196,
+      "w": 96,
+      "h": 112,
+      "labelX": 772,
+      "labelY": 313,
+      "label": "C4 · 100 µF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d1",
+     "ref": "D1",
+     "name": "Diodo di protezione",
+     "value": "1N4007",
+     "kind": "diodo",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Protegge LM317 da ritorni di tensione dal carico.",
+     "simple": "È una strada a senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Il tipo scelto regge la tensione e la corrente di questo punto e reagisce abbastanza in fretta.",
+     "group": 2,
+     "slot": "d1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 15.24,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 888,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 906,
+      "labelY": 284,
+      "label": "D1 · 1N4007",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "Con uscita scelta a 9 V, misura il piedino di regolazione.",
+    "question": "Il nodo di regolazione starà circa a…",
+    "options": [
+     "0 V",
+     "7,8 V",
+     "15 V"
+    ],
+    "correct": 1,
+    "good": "Circa 7,75 V",
+    "bad": "Nodo fermo o lontano dal rapporto previsto.",
+    "explain": "LM317 mantiene circa 1,25 V tra uscita e regolazione: per 9 V in uscita, il nodo sta circa a 7,75 V."
+   }
+  },
+  {
+   "title": "Uscita e carico di prova",
+   "guide": "Qui si osserva se l’uscita resta stabile sotto carico.",
+   "parts": [
+    {
+     "id": "j2",
+     "ref": "J2",
+     "name": "Morsetti d’uscita",
+     "value": "rosso + / nero −",
+     "kind": "morsetto",
+     "shape": "terminal",
+     "polar": true,
+     "guide": "Punto di uscita continua regolabile, con polarità evidenti.",
+     "simple": "È il punto ordinato in cui un collegamento entra o esce dalla scheda.",
+     "why": "Rende il collegamento riconoscibile e riduce il rischio di scambiare positivo e massa.",
+     "group": 3,
+     "slot": "j2",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "rosso + / nero −",
+     "similar": true,
+     "layout": {
+      "x": 29.29,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1062,
+      "y": 216,
+      "w": 132,
+      "h": 76,
+      "labelX": 1066,
+      "labelY": 298,
+      "label": "J2 · uscita + / −",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led2",
+     "ref": "LED2",
+     "name": "LED verde",
+     "value": "5 mm",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Segnala che l’uscita è presente.",
+     "simple": "È una piccola lampada che si accende quando la corrente lo attraversa nel verso giusto; la resistenza vicina lo protegge.",
+     "why": "La resistenza in serie è calcolata per una luce ben visibile ma non abbagliante e per non stressare il LED.",
+     "group": 3,
+     "slot": "led2",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "gamba lunga / segno +",
+     "similar": true,
+     "layout": {
+      "x": 43.33,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1218,
+      "y": 196,
+      "w": 58,
+      "h": 89,
+      "labelX": 1200,
+      "labelY": 292,
+      "label": "LED2",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza",
+     "value": "2,2 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente del LED d’uscita.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 176,
+      "y": 368,
+      "w": 168,
+      "h": 60,
+      "labelX": 200,
+      "labelY": 424,
+      "label": "R4 · 2,2 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "f2",
+     "ref": "F2",
+     "name": "Fusibile d’uscita",
+     "value": "630 mA",
+     "kind": "fusibile",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge l’uscita in caso di sovraccarico.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "La corrente nominale sta sopra il consumo normale e sotto quella che potrebbe danneggiare scheda e collegamenti.",
+     "group": 3,
+     "slot": "f2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 71.41,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 404,
+      "y": 368,
+      "w": 190,
+      "h": 52,
+      "labelX": 452,
+      "labelY": 424,
+      "label": "F2 · 630 mA",
+      "sub": ""
+     }
+    },
+    {
+     "id": "load1",
+     "ref": "LOAD1",
+     "name": "Carico di prova",
+     "value": "leggero / medio / pesante",
+     "kind": "uscita",
+     "shape": "load",
+     "polar": true,
+     "guide": "Simula ciò che l’alimentatore deve alimentare.",
+     "simple": "È la parte che rende visibile o utile il lavoro del circuito.",
+     "why": "È dimensionata per essere osservata con chiarezza senza chiedere troppa corrente all’alimentazione.",
+     "group": 3,
+     "slot": "load1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "rosso + / nero −",
+     "similar": false,
+     "layout": {
+      "x": 85.46,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 618,
+      "y": 352,
+      "w": 168,
+      "h": 66,
+      "labelX": 626,
+      "labelY": 424,
+      "label": "LOAD1 · carico prova",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "Con carico medio, misura l’uscita regolata.",
+    "question": "Se la taratura è a 9 V, sotto carico medio l’uscita resterà…",
+    "options": [
+     "circa 0 V",
+     "circa 5 V",
+     "circa 9 V"
+    ],
+    "correct": 2,
+    "good": "Circa 9,0 V stabili",
+    "bad": "Uscita che cala molto sotto carico.",
+    "explain": "Un alimentatore stabilizzato deve mantenere l’uscita anche quando il carico chiede corrente."
+   }
+  }
+ ],
+ "testpoints": [
+  {
+   "id": "ac",
+   "label": "Ingresso AC",
+   "expected": "Circa 15 V alternati con ingresso normale; meno o più nelle prove bassa/alta.",
+   "fn": "Vac"
+  },
+  {
+   "id": "A",
+   "label": "A · Tensione grezza",
+   "expected": "Continua non stabilizzata, circa 18–20 V con ingresso normale e carico leggero.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "B",
+   "label": "B · Regolazione LM317",
+   "expected": "Circa 1,25 V sotto la tensione d’uscita.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Uscita stabilizzata",
+   "expected": "Segue la regolazione, circa 3–12 V, se l’ingresso lascia margine.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Corrente del carico",
+   "expected": "Cresce col carico; la protezione simulata limita circa a 0,55 A.",
+   "fn": "A"
+  },
+  {
+   "id": "ripple",
+   "label": "Ripple in uscita",
+   "expected": "Poche decine di millivolt da sano; molto più alto se il filtro è secco sotto carico.",
+   "fn": "ripple"
+  }
+ ],
+ "fault": {
+  "slot": "c1",
+  "title": "Cala sotto carico",
+  "symptom": "A vuoto sembra perfetto; sotto carico la tensione grezza crolla, il ripple sale e l’uscita cala.",
+  "hints": [
+   "Osserva il sintomo: a vuoto sembra perfetto, sotto carico grezza e uscita calano e il ripple sale.",
+   "Controlla il gruppo filtro, prima di accusare LM317.",
+   "Misura A e il ripple con carico leggero, poi medio: da sano il ripple resta piccolo.",
+   "Se sotto carico A cala molto e il ripple diventa grande, la vasca del filtro non trattiene più carica.",
+   "Il condensatore di filtro è secco, con capacità molto ridotta: sostituiscilo e ripeti la prova sotto carico."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Uscita regolata",
+   "question": "Dove deve andare l’uscita di LM317?",
+   "options": [
+    {
+     "id": "uscita",
+     "label": "Al fusibile d’uscita e al morsetto rosso +",
+     "correct": true,
+     "consequence": "L’uscita regolata arriva ai morsetti protetta dal fusibile."
+    },
+    {
+     "id": "ac",
+     "label": "Ai morsetti d’ingresso AC",
+     "correct": false,
+     "consequence": "Mescoleresti uscita continua e ingresso alternato simulato."
+    },
+    {
+     "id": "massa",
+     "label": "Direttamente a massa",
+     "correct": false,
+     "consequence": "L’uscita verrebbe cortocircuitata."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Riferimento potenziometro",
+   "question": "Dove deve chiudere il riferimento del potenziometro?",
+   "options": [
+    {
+     "id": "grezza",
+     "label": "Alla tensione grezza del filtro",
+     "correct": false,
+     "consequence": "La regolazione perderebbe il riferimento stabile verso massa."
+    },
+    {
+     "id": "massa",
+     "label": "A massa comune",
+     "correct": true,
+     "consequence": "Il partitore di regolazione lavora tra uscita e massa."
+    },
+    {
+     "id": "uscita",
+     "label": "Direttamente al morsetto rosso +",
+     "correct": false,
+     "consequence": "Il potenziometro non potrebbe più scegliere l’uscita."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Con ingresso normale 15 V AC e carico medio, regola l’uscita a 9,0 V e verifica che resti stabile."
+ },
+ "precheck": [
+  "F1/F2 presenti · ingresso solo secondario isolato 15 V AC, mai rete",
+  "BR1 ponte: ~ ~ in ingresso, + − in uscita",
+  "JP1/JP2: uscita protetta e riferimento a massa",
+  "J2/LOAD1: rosso +, nero −, carico collegato"
+ ],
+ "rail": "15 V AC"
+}

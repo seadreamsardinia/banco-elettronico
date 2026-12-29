@@ -1,0 +1,930 @@
+{
+ "id": "frigorifero-bluetooth",
+ "num": 2,
+ "file": "02-frigorifero-bluetooth.json",
+ "title": "Frigorifero aperto",
+ "subtitle": "Avviso sul telefono simulato, con calma",
+ "color": "#5b9bd5",
+ "icon": "fridge",
+ "behavior": "frigorifero",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci un sensore che aspetta un poco, poi avvisa se la porta del frigorifero è rimasta aperta.",
+ "schema": [
+  "3 pile AA · 4,5 V",
+  "Regolatore 3,3 V",
+  "Reed + magnete",
+  "Temporizzatore LM358",
+  "Cicalino, LED e Bluetooth simulato"
+ ],
+ "groups": [
+  {
+   "title": "Batterie e alimentazione",
+   "guide": "Tre pile danno energia; il regolatore prepara 3,3 V stabili.",
+   "parts": [
+    {
+     "id": "bt1",
+     "ref": "BT1",
+     "name": "Portabatterie",
+     "value": "3 × AA",
+     "kind": "alimentazione",
+     "shape": "battery",
+     "polar": true,
+     "guide": "Contiene tre pile AA: circa 4,5 V in totale.",
+     "simple": "È la sorgente che fornisce energia al circuito in bassa tensione.",
+     "why": "La tensione è scelta per i componenti del kit, restando in bassa tensione simulata.",
+     "group": 0,
+     "slot": "bt1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "segni + / −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 48,
+      "y": 34,
+      "w": 210,
+      "h": 92,
+      "labelX": 52,
+      "labelY": 132,
+      "label": "BT1",
+      "sub": "3 × AA"
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "bassa tensione",
+     "kind": "interruttore",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne il sensore.",
+     "simple": "Apre o chiude il passaggio della corrente, come una porta sul percorso elettrico.",
+     "why": "È adatto alla bassa tensione e alla corrente del kit, con un comando grande e chiaro.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 15.24,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 282,
+      "y": 48,
+      "w": 78,
+      "h": 89,
+      "labelX": 278,
+      "labelY": 144,
+      "label": "SW1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "u1",
+     "ref": "U1",
+     "name": "Regolatore LDO 3,3 V",
+     "value": "MCP1700-3302",
+     "kind": "integrato",
+     "shape": "regulator",
+     "polar": true,
+     "guide": "Prepara 3,3 V stabili dalle tre pile, con bassa caduta interna.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 0,
+     "slot": "u1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "serigrafia del modello: ingresso, massa, uscita",
+     "similar": false,
+     "layout": {
+      "x": 29.29,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 382,
+      "y": 30,
+      "w": 92,
+      "h": 112,
+      "labelX": 378,
+      "labelY": 148,
+      "label": "U1",
+      "sub": "3,3 V"
+     }
+    },
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore elettrolitico",
+     "value": "10 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Stabilizza l’ingresso del regolatore.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 0,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 43.33,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 498,
+      "y": 24,
+      "w": 98,
+      "h": 114,
+      "labelX": 604,
+      "labelY": 44,
+      "label": "C1",
+      "sub": "10 µF"
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "condensatore",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Filtra i piccoli disturbi vicino al regolatore.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 0,
+     "slot": "c2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 656,
+      "y": 42,
+      "w": 82,
+      "h": 76,
+      "labelX": 658,
+      "labelY": 124,
+      "label": "C2 · 100 nF",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura la tensione regolata che alimenta la logica.",
+    "question": "Dopo il regolatore, la tensione utile sarà…",
+    "options": [
+     "0 V",
+     "3,3 V",
+     "4,5 V"
+    ],
+    "correct": 1,
+    "good": "3,30 V",
+    "bad": "Tensione assente, instabile o uguale a quella delle pile.",
+    "explain": "Le pile danno circa 4,5 V; il regolatore ne prepara 3,3 stabili per sensore e logica."
+   }
+  },
+  {
+   "title": "Sensore porta",
+   "guide": "Il magnete e il reed dicono se la porta è chiusa.",
+   "parts": [
+    {
+     "id": "s1",
+     "ref": "S1",
+     "name": "Contatto reed",
+     "value": "normalmente aperto",
+     "kind": "sensore",
+     "shape": "reed",
+     "polar": false,
+     "guide": "Si chiude quando il magnete della porta è vicino.",
+     "simple": "È un senso del circuito: trasforma luce, temperatura o posizione in un segnale elettrico.",
+     "why": "La sua variazione è abbastanza ampia da essere letta con chiarezza dal resto del circuito.",
+     "group": 1,
+     "slot": "s1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 71.41,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 762,
+      "y": 58,
+      "w": 176,
+      "h": 54,
+      "labelX": 790,
+      "labelY": 120,
+      "label": "S1 · reed",
+      "sub": ""
+     }
+    },
+    {
+     "id": "m1",
+     "ref": "M1",
+     "name": "Magnete porta",
+     "value": "neodimio",
+     "kind": "sensore",
+     "shape": "magnet",
+     "polar": false,
+     "guide": "Sta sulla porta e aziona il reed senza contatto elettrico.",
+     "simple": "È un senso del circuito: trasforma luce, temperatura o posizione in un segnale elettrico.",
+     "why": "La sua variazione è abbastanza ampia da essere letta con chiarezza dal resto del circuito.",
+     "group": 1,
+     "slot": "m1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 85.46,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 962,
+      "y": 48,
+      "w": 116,
+      "h": 64,
+      "labelX": 966,
+      "labelY": 120,
+      "label": "M1 · magnete",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza di pull-up",
+     "value": "10 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Tiene alto il nodo reed quando la porta è aperta; il magnete lo porta a massa quando la porta è chiusa.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 1,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1102,
+      "y": 58,
+      "w": 150,
+      "h": 54,
+      "labelX": 1126,
+      "labelY": 120,
+      "label": "R1 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza antirimbalzo",
+     "value": "1 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con il condensatore rende pulito il cambio di stato della porta.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 1,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 15.24,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 52,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 76,
+      "labelY": 284,
+      "label": "R2 · 1 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c3",
+     "ref": "C3",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "condensatore",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Assorbe i rimbalzi del contatto reed.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 1,
+     "slot": "c3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 29.29,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 228,
+      "y": 204,
+      "w": 82,
+      "h": 76,
+      "labelX": 226,
+      "labelY": 286,
+      "label": "C3 · 100 nF",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "Con porta chiusa, misura il nodo del reed.",
+    "question": "A porta chiusa, con magnete vicino, il nodo reed sarà…",
+    "options": [
+     "circa 0 V",
+     "circa 1,65 V",
+     "circa 3,3 V"
+    ],
+    "correct": 0,
+    "good": "Circa 0 V",
+    "bad": "Il nodo non cambia come dovrebbe tra porta chiusa e aperta.",
+    "explain": "Il magnete chiude il reed e porta il nodo verso massa; aprendo la porta, la pull-up lo riporta verso 3,3 V."
+   }
+  },
+  {
+   "title": "Attesa prima dell’avviso",
+   "guide": "Il circuito aspetta: aprire per prendere il latte non deve far suonare nulla.",
+   "parts": [
+    {
+     "id": "rv1",
+     "ref": "RV1",
+     "name": "Trimmer del ritardo",
+     "value": "1 MΩ",
+     "kind": "trimmer",
+     "shape": "trimmer",
+     "polar": false,
+     "guide": "Sceglie il ritardo dell’avviso, circa da 30 secondi a 3 minuti simulati.",
+     "simple": "È una manopola di regolazione fine: girandola si sposta il punto in cui il circuito decide.",
+     "why": "Il campo di regolazione permette di trovare la soglia giusta senza rendere la manovra troppo sensibile.",
+     "group": 2,
+     "slot": "rv1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 43.33,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 338,
+      "y": 196,
+      "w": 122,
+      "h": 98,
+      "labelX": 336,
+      "labelY": 300,
+      "label": "RV1 · 1 MΩ",
+      "sub": "trimmer ritardo"
+     }
+    },
+    {
+     "id": "c4",
+     "ref": "C4",
+     "name": "Condensatore temporizzatore",
+     "value": "220 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Si carica lentamente mentre la porta resta aperta: è la clessidra elettrica.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 2,
+     "slot": "c4",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 488,
+      "y": 190,
+      "w": 100,
+      "h": 116,
+      "labelX": 596,
+      "labelY": 214,
+      "label": "C4",
+      "sub": "220 µF"
+     }
+    },
+    {
+     "id": "ic1",
+     "ref": "IC1",
+     "name": "Amplificatore operazionale",
+     "value": "LM358",
+     "kind": "integrato",
+     "shape": "ic8",
+     "polar": true,
+     "guide": "Alimentato dal lato batterie, confronta la carica del temporizzatore con la soglia di avviso.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 2,
+     "slot": "ic1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": true,
+     "layout": {
+      "x": 71.41,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 656,
+      "y": 196,
+      "w": 168,
+      "h": 102,
+      "labelX": 684,
+      "labelY": 304,
+      "label": "IC1 · LM358",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza di reazione",
+     "value": "1 MΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Rende netta la decisione quando il tempo è scaduto.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 85.46,
+      "y": 31.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 850,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 874,
+      "labelY": 284,
+      "label": "R3 · 1 MΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d1",
+     "ref": "D1",
+     "name": "Diodo di scarica",
+     "value": "1N4148",
+     "kind": "diodo",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Scarica in fretta il temporizzatore quando la porta si richiude.",
+     "simple": "È una strada a senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Il tipo scelto regge la tensione e la corrente di questo punto e reagisce abbastanza in fretta.",
+     "group": 2,
+     "slot": "d1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1026,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 1044,
+      "labelY": 284,
+      "label": "D1 · 1N4148",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "A metà dell’attesa, misura il nodo del temporizzatore.",
+    "question": "A metà attesa, la tensione del temporizzatore sarà circa…",
+    "options": [
+     "0 V",
+     "1,0 V",
+     "3,3 V"
+    ],
+    "correct": 1,
+    "good": "Circa 1,0 V e in salita lenta",
+    "bad": "Nodo fermo a zero o già al massimo.",
+    "explain": "Il condensatore si carica con curva esponenziale: all’inizio sale più in fretta, poi rallenta verso la soglia."
+   }
+  },
+  {
+   "title": "Avviso",
+   "guide": "Qui nascono il suono dolce, la luce ambra e il messaggio simulato.",
+   "parts": [
+    {
+     "id": "q1",
+     "ref": "Q1",
+     "name": "Transistor",
+     "value": "BC337",
+     "kind": "transistor",
+     "shape": "transistor",
+     "polar": true,
+     "guide": "Comanda cicalino e LED con il segnale di allarme.",
+     "simple": "Un piccolo segnale comanda un passaggio più grande, come una mano leggera che apre un rubinetto.",
+     "why": "Il modello scelto sopporta la corrente del carico e si comanda con la piccola corrente disponibile.",
+     "group": 3,
+     "slot": "q1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "faccia piatta: C-B-E",
+     "similar": false,
+     "layout": {
+      "x": 15.24,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1198,
+      "y": 196,
+      "w": 86,
+      "h": 111,
+      "labelX": 1190,
+      "labelY": 313,
+      "label": "Q1 · BC337",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r5",
+     "ref": "R5",
+     "name": "Resistenza di base",
+     "value": "4,7 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente di base del transistor che comanda cicalino e LED.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare la corrente giusta per comandare il transistor senza forzarlo.",
+     "why": "Con circa 3 V di comando lascia passare circa mezzo milliampere in base, abbastanza per il piccolo carico simulato.",
+     "group": 3,
+     "slot": "r5",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 29.29,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 176,
+      "y": 368,
+      "w": 168,
+      "h": 60,
+      "labelX": 200,
+      "labelY": 424,
+      "label": "R5 · 4,7 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "bz1",
+     "ref": "BZ1",
+     "name": "Cicalino dolce",
+     "value": "3,3 V",
+     "kind": "uscita",
+     "shape": "buzzer",
+     "polar": true,
+     "guide": "Emette due suoni gentili, senza allarmare.",
+     "simple": "È la parte che rende visibile o utile il lavoro del circuito.",
+     "why": "È dimensionata per essere osservata con chiarezza senza chiedere troppa corrente all’alimentazione.",
+     "group": 3,
+     "slot": "bz1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "segno +",
+     "similar": false,
+     "layout": {
+      "x": 43.33,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 404,
+      "y": 344,
+      "w": 104,
+      "h": 84,
+      "labelX": 408,
+      "labelY": 424,
+      "label": "BZ1 · cicalino",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led1",
+     "ref": "LED1",
+     "name": "LED ambra",
+     "value": "5 mm",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Rende visibile l’avviso anche senza suono.",
+     "simple": "È una piccola lampada che si accende quando la corrente lo attraversa nel verso giusto; la resistenza vicina lo protegge.",
+     "why": "La resistenza in serie è calcolata per una luce ben visibile ma non abbagliante e per non stressare il LED.",
+     "group": 3,
+     "slot": "led1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "gamba lunga / segno +",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1272,
+      "y": 34,
+      "w": 58,
+      "h": 89,
+      "labelX": 1254,
+      "labelY": 130,
+      "label": "LED1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza",
+     "value": "330 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente del LED ambra.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 71.41,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 588,
+      "y": 368,
+      "w": 168,
+      "h": 60,
+      "labelX": 612,
+      "labelY": 424,
+      "label": "R4 · 330 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "mod1",
+     "ref": "MOD1",
+     "name": "Modulo Bluetooth simulato",
+     "value": "3,3 V",
+     "kind": "modulo",
+     "shape": "module",
+     "polar": true,
+     "guide": "Invia il messaggio al telefono simulato nell’app; nessun abbinamento reale.",
+     "simple": "È un piccolo blocco già pronto che svolge un compito preciso dentro il kit.",
+     "why": "È dimensionato per la tensione del kit e semplifica una funzione che richiederebbe molti pezzi.",
+     "group": 3,
+     "slot": "mod1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "segno + e piedini",
+     "similar": false,
+     "layout": {
+      "x": 85.46,
+      "y": 62.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 822,
+      "y": 344,
+      "w": 176,
+      "h": 78,
+      "labelX": 826,
+      "labelY": 424,
+      "label": "MOD1 · Bluetooth",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "Dopo il ritardo, misura il comando di avviso.",
+    "question": "Quando parte l’avviso, il comando sarà…",
+    "options": [
+     "circa 0 V",
+     "circa 1,5 V",
+     "circa 3 V"
+    ],
+    "correct": 2,
+    "good": "Circa 3,0 V",
+    "bad": "Comando assente anche dopo il ritardo.",
+    "explain": "Il comando alto accende transistor, cicalino, LED e modulo Bluetooth simulato."
+   }
+  }
+ ],
+ "testpoints": [
+  {
+   "id": "bat",
+   "label": "Batteria",
+   "expected": "Circa 4,5 V con tre pile cariche.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "v33",
+   "label": "Alimentazione 3,3 V",
+   "expected": "Circa 3,3 V stabili con interruttore acceso.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "A",
+   "label": "A · Stato reed",
+   "expected": "Circa 0 V a porta chiusa, circa 3,3 V a porta aperta.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "B",
+   "label": "B · Temporizzatore",
+   "expected": "Sale con curva lenta fino a circa 1,65 V alla soglia di avviso.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Uscita allarme",
+   "expected": "Circa 0 V in attesa e circa 3,0 V quando avvisa.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Bluetooth simulato",
+   "expected": "Circa 3,3 V quando il modulo è alimentato.",
+   "fn": "Vdc"
+  }
+ ],
+ "fault": {
+  "slot": "s1",
+  "title": "Nessun avviso",
+  "symptom": "La porta resta aperta, ma non arriva nessun avviso.",
+  "hints": [
+   "Osserva il sintomo: il tempo passa e non succede nulla. Prima domanda: il circuito sa che la porta è aperta?",
+   "Controlla il gruppo sensore porta, non ancora cicalino e telefono simulato.",
+   "Misura il punto A con porta chiusa e poi aperta: deve cambiare stato.",
+   "Se A resta sempre circa 0 V, il circuito continua a vedere la porta chiusa.",
+   "Il reed è bloccato chiuso: sostituiscilo con il ricambio e ripeti la prova a porta aperta."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Comando avviso",
+   "question": "Dove deve andare l’uscita del temporizzatore?",
+   "options": [
+    {
+     "id": "reed",
+     "label": "Al contatto reed",
+     "correct": false,
+     "consequence": "L’avviso tornerebbe sul sensore e non comanderebbe cicalino e Bluetooth."
+    },
+    {
+     "id": "avviso",
+     "label": "A transistor, cicalino, LED e Bluetooth",
+     "correct": true,
+     "consequence": "Quando il tempo scade, lo stesso comando accende suono, luce e messaggio simulato."
+    },
+    {
+     "id": "pile",
+     "label": "Direttamente alle pile",
+     "correct": false,
+     "consequence": "Il comando non deve cortocircuitare l’alimentazione."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Massa modulo",
+   "question": "Dove va collegata la massa del modulo Bluetooth?",
+   "options": [
+    {
+     "id": "massa",
+     "label": "Alla massa comune 0 V",
+     "correct": true,
+     "consequence": "Tutti i segnali hanno bisogno dello stesso riferimento di massa."
+    },
+    {
+     "id": "v33",
+     "label": "Al +3,3 V",
+     "correct": false,
+     "consequence": "Il modulo riceverebbe alimentazione invertita o non funzionerebbe."
+    },
+    {
+     "id": "timer",
+     "label": "Al nodo del temporizzatore",
+     "correct": false,
+     "consequence": "Il modulo disturberebbe la carica lenta del condensatore."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Imposta l’avviso dopo esattamente 2 minuti simulati: abbastanza per prendere il latte, non per dimenticare la porta."
+ },
+ "precheck": [
+  "BT1 pile: + e − nel verso giusto",
+  "U1, C1, C4 e D1: orientamenti ricontrollati",
+  "JP1/JP2: comando avviso e massa modulo",
+  "BZ1, LED1 e MOD1: segni + ricontrollati"
+ ],
+ "rail": "+4,5 V"
+}

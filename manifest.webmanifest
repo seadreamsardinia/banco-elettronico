@@ -1,0 +1,24 @@
+{
+ "name": "Banco Elettronico v1.5.4",
+ "short_name": "Banco Elettronico",
+ "description": "Banco Elettronico v1.5.4 — Realizzata da Piergiorgio Picciau: otto kit elettronici simulati da montare con calma.",
+ "author": "Piergiorgio Picciau",
+ "lang": "it",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#12332f",
+ "theme_color": "#12332f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

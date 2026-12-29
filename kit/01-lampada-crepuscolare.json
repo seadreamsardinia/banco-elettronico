@@ -1,0 +1,895 @@
+{
+ "id": "lampada-crepuscolare",
+ "num": 1,
+ "file": "01-lampada-crepuscolare.json",
+ "title": "Lampada crepuscolare",
+ "subtitle": "Si accende da sola quando cala la luce",
+ "color": "#d99a2b",
+ "icon": "lamp",
+ "behavior": "crepuscolare",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci una lampada che si accende da sola quando cala la luce. Potrai regolare il momento dell’accensione e misurare cosa succede nel circuito.",
+ "schema": [
+  "+12 V",
+  "Fusibile e interruttore",
+  "Fotoresistenza + partitore",
+  "LM358: confronto con la soglia",
+  "Transistor e relè",
+  "Lampada LED 12 V"
+ ],
+ "groups": [
+  {
+   "title": "Alimentazione e protezione",
+   "guide": "Qui entra l’energia a 12 V, protetta e filtrata.",
+   "parts": [
+    {
+     "id": "f1",
+     "ref": "F1",
+     "name": "Fusibile",
+     "value": "1 A",
+     "kind": "fusibile",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge la scheda se la corrente diventa eccessiva.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "La corrente nominale sta sopra il consumo normale e sotto quella che potrebbe danneggiare scheda e collegamenti.",
+     "group": 0,
+     "slot": "f1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 205,
+      "y": 44,
+      "w": 225,
+      "h": 51,
+      "labelX": 292,
+      "labelY": 104,
+      "label": "F1 · 1 A",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "12 V",
+     "kind": "interruttore",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne tutto il kit.",
+     "simple": "Apre o chiude il passaggio della corrente, come una porta sul percorso elettrico.",
+     "why": "È adatto alla bassa tensione e alla corrente del kit, con un comando grande e chiaro.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 15.24,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1246,
+      "y": 52,
+      "w": 78,
+      "h": 89,
+      "labelX": 1242,
+      "labelY": 156,
+      "label": "SW1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore elettrolitico",
+     "value": "470 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Rende più regolare la tensione di alimentazione.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 0,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 29.29,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 478,
+      "y": 22,
+      "w": 104,
+      "h": 121,
+      "labelX": 592,
+      "labelY": 44,
+      "label": "C1",
+      "sub": "470 µF"
+     }
+    },
+    {
+     "id": "led1",
+     "ref": "LED1",
+     "name": "LED verde",
+     "value": "5 mm",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Segnala che l’alimentazione è presente.",
+     "simple": "È una piccola lampada che si accende quando la corrente lo attraversa nel verso giusto; la resistenza vicina lo protegge.",
+     "why": "La resistenza in serie è calcolata per una luce ben visibile ma non abbagliante e per non stressare il LED.",
+     "group": 0,
+     "slot": "led1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "gamba lunga / segno +",
+     "similar": true,
+     "layout": {
+      "x": 43.33,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 668,
+      "y": 30,
+      "w": 58,
+      "h": 89,
+      "labelX": 640,
+      "labelY": 130,
+      "label": "LED1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza",
+     "value": "2,2 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente del LED di alimentazione.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 0,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 468,
+      "y": 212,
+      "w": 150,
+      "h": 54,
+      "labelX": 486,
+      "labelY": 282,
+      "label": "R1 · 2,2 kΩ",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura la tensione dopo fusibile e interruttore, con alimentazione accesa.",
+    "question": "Che tensione ti aspetti sul ramo protetto?",
+    "options": [
+     "Circa 0 V",
+     "Circa 6 V",
+     "Circa 12 V"
+    ],
+    "correct": 2,
+    "good": "12,0 V",
+    "bad": "Quasi 0 V, con LED di alimentazione spento o irregolare.",
+    "explain": "Il ramo protetto deve portare i 12 V alla scheda: se mancano, ricontrolla in questo gruppo valori e orientamenti."
+   }
+  },
+  {
+   "title": "Occhio sensibile alla luce",
+   "guide": "Qui il circuito capisce se è giorno o buio.",
+   "parts": [
+    {
+     "id": "ldr1",
+     "ref": "LDR1",
+     "name": "Fotoresistenza",
+     "value": "GL5528",
+     "kind": "sensore",
+     "shape": "sensor",
+     "polar": false,
+     "guide": "Cambia resistenza con la luce: è l’occhio del circuito.",
+     "simple": "È un senso del circuito: trasforma luce, temperatura o posizione in un segnale elettrico.",
+     "why": "La sua variazione è abbastanza ampia da essere letta con chiarezza dal resto del circuito.",
+     "group": 1,
+     "slot": "ldr1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 71.41,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 232,
+      "y": 212,
+      "w": 168,
+      "h": 76,
+      "labelX": 262,
+      "labelY": 298,
+      "label": "LDR1 · fotoresistenza",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza",
+     "value": "47 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con la fotoresistenza forma il partitore che produce il segnale di luce.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 1,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 85.46,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 176,
+      "y": 356,
+      "w": 190,
+      "h": 62,
+      "labelX": 200,
+      "labelY": 424,
+      "label": "R2 · 47 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "rv1",
+     "ref": "RV1",
+     "name": "Trimmer di soglia",
+     "value": "100 kΩ",
+     "kind": "trimmer",
+     "shape": "trimmer",
+     "polar": false,
+     "guide": "Sceglie a quanta luce la lampada deve accendersi.",
+     "simple": "È una manopola di regolazione fine: girandola si sposta il punto in cui il circuito decide.",
+     "why": "Il campo di regolazione permette di trovare la soglia giusta senza rendere la manovra troppo sensibile.",
+     "group": 1,
+     "slot": "rv1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 60,
+      "y": 196,
+      "w": 122,
+      "h": 98,
+      "labelX": 58,
+      "labelY": 304,
+      "label": "RV1 · 100 kΩ",
+      "sub": "trimmer soglia"
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore elettrolitico",
+     "value": "10 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Evita accensioni nervose per una nuvola o una piccola variazione di luce.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 1,
+     "slot": "c2",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 17.58,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 404,
+      "y": 356,
+      "w": 150,
+      "h": 62,
+      "labelX": 428,
+      "labelY": 424,
+      "label": "C2 · 10 µF",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "Al crepuscolo, misura il nodo A del partitore luce.",
+    "question": "Al crepuscolo, il nodo del sensore sarà più vicino a…",
+    "options": [
+     "0 V",
+     "6,5 V",
+     "12 V"
+    ],
+    "correct": 1,
+    "good": "Circa 6,5 V",
+    "bad": "Valore molto lontano dal centro, oppure quasi fisso.",
+    "explain": "Fotoresistenza e resistenza da 47 kΩ dividono i 12 V: al crepuscolo il nodo sta circa a metà strada."
+   }
+  },
+  {
+   "title": "Decisione e comando",
+   "guide": "Qui il circuito confronta luce e soglia e comanda il relè.",
+   "parts": [
+    {
+     "id": "ic1",
+     "ref": "IC1",
+     "name": "Amplificatore operazionale",
+     "value": "LM358",
+     "kind": "integrato",
+     "shape": "ic8",
+     "polar": true,
+     "guide": "Lavora da comparatore: confronta il segnale di luce con la soglia scelta.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 2,
+     "slot": "ic1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": true,
+     "layout": {
+      "x": 33.97,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 672,
+      "y": 196,
+      "w": 168,
+      "h": 102,
+      "labelX": 700,
+      "labelY": 308,
+      "label": "IC1 · LM358",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza di isteresi",
+     "value": "1 MΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Crea due soglie vicine, così la lampada non lampeggia al crepuscolo.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 50.35,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 588,
+      "y": 368,
+      "w": 168,
+      "h": 60,
+      "labelX": 612,
+      "labelY": 424,
+      "label": "R3 · 1 MΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza di base",
+     "value": "4,7 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Porta al transistor la piccola corrente di comando.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 66.73,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 822,
+      "y": 356,
+      "w": 170,
+      "h": 62,
+      "labelX": 846,
+      "labelY": 424,
+      "label": "R4 · 4,7 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "q1",
+     "ref": "Q1",
+     "name": "Transistor",
+     "value": "BC337",
+     "kind": "transistor",
+     "shape": "transistor",
+     "polar": true,
+     "guide": "Comanda la bobina del relè con il segnale del comparatore.",
+     "simple": "Un piccolo segnale comanda un passaggio più grande, come una mano leggera che apre un rubinetto.",
+     "why": "Il modello scelto sopporta la corrente del carico e si comanda con la piccola corrente disponibile.",
+     "group": 2,
+     "slot": "q1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "faccia piatta: C-B-E",
+     "similar": false,
+     "layout": {
+      "x": 83.12,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 884,
+      "y": 196,
+      "w": 86,
+      "h": 111,
+      "labelX": 876,
+      "labelY": 320,
+      "label": "Q1 · BC337",
+      "sub": ""
+     }
+    },
+    {
+     "id": "k1",
+     "ref": "K1",
+     "name": "Relè",
+     "value": "12 V",
+     "kind": "relè",
+     "shape": "relay",
+     "polar": false,
+     "guide": "I suoi contatti accendono la lampada, separati dal circuito di comando.",
+     "simple": "È un dito comandato a distanza: una piccola bobina muove un interruttore separato.",
+     "why": "La bobina è prevista per la tensione del kit e i contatti sopportano comodamente la lampada.",
+     "group": 2,
+     "slot": "k1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "bobina e contatti",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 772,
+      "y": 34,
+      "w": 158,
+      "h": 117,
+      "labelX": 800,
+      "labelY": 160,
+      "label": "K1 · relè 12 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d1",
+     "ref": "D1",
+     "name": "Diodo di protezione",
+     "value": "1N4148",
+     "kind": "diodo",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Assorbe il piccolo impulso della bobina quando il relè si spegne.",
+     "simple": "È una strada a senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Il tipo scelto regge la tensione e la corrente di questo punto e reagisce abbastanza in fretta.",
+     "group": 2,
+     "slot": "d1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 17.58,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1018,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 1036,
+      "labelY": 294,
+      "label": "D1 · 1N4148",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led2",
+     "ref": "LED2",
+     "name": "LED ambra",
+     "value": "5 mm",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Segnala che il relè è comandato.",
+     "simple": "È una piccola lampada che si accende quando la corrente lo attraversa nel verso giusto; la resistenza vicina lo protegge.",
+     "why": "La resistenza in serie è calcolata per una luce ben visibile ma non abbagliante e per non stressare il LED.",
+     "group": 2,
+     "slot": "led2",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "gamba lunga / segno +",
+     "similar": true,
+     "layout": {
+      "x": 33.97,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1146,
+      "y": 44,
+      "w": 62,
+      "h": 89,
+      "labelX": 1122,
+      "labelY": 144,
+      "label": "LED2",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r5",
+     "ref": "R5",
+     "name": "Resistenza",
+     "value": "2,2 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente del LED di stato.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r5",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 50.35,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1052,
+      "y": 368,
+      "w": 168,
+      "h": 60,
+      "labelX": 1076,
+      "labelY": 424,
+      "label": "R5 · 2,2 kΩ",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "Con buio simulato, misura l’uscita del comparatore.",
+    "question": "Quando il comparatore decide “buio”, la sua uscita va…",
+    "options": [
+     "vicino a 0 V",
+     "a circa 5 V",
+     "vicino a 12 V"
+    ],
+    "correct": 2,
+    "good": "Circa 10,5 V",
+    "bad": "Uscita bassa o incoerente anche al buio.",
+    "explain": "L’uscita alta comanda transistor e relè. Se resta bassa, il problema è in questo gruppo: valori simili o orientamenti."
+   }
+  },
+  {
+   "title": "Lampada",
+   "guide": "Qui il lavoro del circuito diventa luce.",
+   "parts": [
+    {
+     "id": "lamp1",
+     "ref": "LAMP1",
+     "name": "Modulo lampada LED",
+     "value": "12 V",
+     "kind": "uscita",
+     "shape": "lamp",
+     "polar": true,
+     "guide": "È la lampada accesa dai contatti del relè.",
+     "simple": "È la parte che rende visibile o utile il lavoro del circuito.",
+     "why": "È dimensionata per essere osservata con chiarezza senza chiedere troppa corrente all’alimentazione.",
+     "group": 3,
+     "slot": "lamp1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "segni + / −",
+     "similar": false,
+     "layout": {
+      "x": 66.73,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 982,
+      "y": 40,
+      "w": 104,
+      "h": 87,
+      "labelX": 992,
+      "labelY": 140,
+      "label": "LAMP1",
+      "sub": "lampada 12 V"
+     }
+    },
+    {
+     "id": "j1",
+     "ref": "J1",
+     "name": "Morsetto di uscita",
+     "value": "+ / −",
+     "kind": "morsetto",
+     "shape": "terminal",
+     "polar": true,
+     "guide": "Collega la lampada rispettando positivo e massa.",
+     "simple": "È il punto ordinato in cui un collegamento entra o esce dalla scheda.",
+     "why": "Rende il collegamento riconoscibile e riduce il rischio di scambiare positivo e massa.",
+     "group": 3,
+     "slot": "j1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "rosso + / nero −",
+     "similar": true,
+     "layout": {
+      "x": 83.12,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 56,
+      "y": 34,
+      "w": 118,
+      "h": 90,
+      "labelX": 60,
+      "labelY": 132,
+      "label": "J1",
+      "sub": "ingresso 12 V"
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "Con buio simulato, misura i morsetti della lampada.",
+    "question": "Ai morsetti della lampada accesa ti aspetti…",
+    "options": [
+     "0 V",
+     "circa 6 V",
+     "circa 12 V"
+    ],
+    "correct": 2,
+    "good": "Circa 11,8 V",
+    "bad": "Tensione assente o molto bassa ai morsetti.",
+    "explain": "Il contatto del relè deve portare i 12 V alla lampada e il ritorno deve chiudere verso massa."
+   }
+  }
+ ],
+ "testpoints": [
+  {
+   "id": "alim",
+   "label": "+12 V · Alimentazione",
+   "expected": "Circa 12 V continui con interruttore acceso.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "A",
+   "label": "A · Segnale del sensore",
+   "expected": "Alto di giorno, più basso al buio; al crepuscolo sta vicino alla soglia.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "B",
+   "label": "B · Soglia scelta",
+   "expected": "In taratura circa 6,7–7,6 V; è il riferimento con cui il comparatore confronta il sensore.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Uscita comparatore",
+   "expected": "Circa 10,5 V al buio, vicino a 0 V di giorno: LM358 non arriva proprio ai 12 V.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Contatto relè / lampada",
+   "expected": "Circa 11,8 V ai morsetti lampada quando il relè è chiuso; circa 0 V di giorno.",
+   "fn": "Vdc"
+  }
+ ],
+ "fault": {
+  "slot": "ldr1",
+  "title": "Lampada sempre accesa",
+  "symptom": "La lampada resta accesa anche in pieno giorno.",
+  "hints": [
+   "Osserva il sintomo: la lampada si accende, quindi alimentazione, relè e lampada sanno lavorare. Il dubbio si sposta su chi decide.",
+   "Controlla il gruppo sensore di luce: il circuito sembra convinto che sia sempre buio.",
+   "Misura il punto A in pieno giorno e confrontarlo con il punto B, la soglia.",
+   "Se A resta quasi a zero anche di giorno, il partitore non riceve il segnale della fotoresistenza.",
+   "La fotoresistenza è guasta aperta: sostituiscila con il ricambio e ripeti la prova di giorno."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Contatto del relè",
+   "question": "Dove deve portare il contatto del relè quando si chiude?",
+   "options": [
+    {
+     "id": "lampada",
+     "label": "Al positivo della lampada",
+     "correct": true,
+     "consequence": "Il contatto porta i 12 V alla lampada solo quando il comparatore decide buio."
+    },
+    {
+     "id": "massa",
+     "label": "Direttamente a massa",
+     "correct": false,
+     "consequence": "Così il relè cortocircuiterebbe l’alimentazione invece di comandare la lampada."
+    },
+    {
+     "id": "sensore",
+     "label": "Al nodo del sensore luce",
+     "correct": false,
+     "consequence": "Il contatto disturberebbe la misura della luce invece di alimentare la lampada."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Ritorno lampada",
+   "question": "Dove deve chiudere il ritorno della lampada?",
+   "options": [
+    {
+     "id": "soglia",
+     "label": "Al trimmer di soglia",
+     "correct": false,
+     "consequence": "La corrente della lampada non deve passare nel circuito di soglia."
+    },
+    {
+     "id": "massa",
+     "label": "A massa comune",
+     "correct": true,
+     "consequence": "La lampada riceve il positivo dal relè e chiude il giro verso massa."
+    },
+    {
+     "id": "positivo",
+     "label": "Al +12 V sempre presente",
+     "correct": false,
+     "consequence": "La lampada avrebbe circa 0 V ai suoi capi e resterebbe spenta: entrambi i lati starebbero verso +12 V."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Regola la soglia in modo che di giorno la lampada resti spenta e al crepuscolo si accenda. Obiettivo pratico: soglia tra 61% e 75%."
+ },
+ "precheck": [
+  "F1 fusibile 1 A presente",
+  "C1, LED e D1: polarità e fascia ricontrollate",
+  "JP1/JP2: relè verso lampada, ritorno a massa",
+  "J1 lampada: rosso +, nero −"
+ ],
+ "rail": "+12 V",
+ "extras": [
+  {
+   "id": "extra-r10k",
+   "ref": "",
+   "name": "Resistenza simile",
+   "value": "10 kΩ",
+   "kind": "resistenza",
+   "shape": "resistor",
+   "polar": false,
+   "guide": "Resistenza simile da distinguere dal valore richiesto.",
+   "simple": "Sembra uguale alle altre: conta il valore.",
+   "why": "Serve a controllare il valore prima del montaggio.",
+   "group": 1,
+   "slot": "extra-r10k",
+   "orientable": false,
+   "initialRot": 0,
+   "clue": "",
+   "similar": true
+  },
+  {
+   "id": "extra-r100k",
+   "ref": "",
+   "name": "Resistenza simile",
+   "value": "100 kΩ",
+   "kind": "resistenza",
+   "shape": "resistor",
+   "polar": false,
+   "guide": "Resistenza simile da distinguere dal valore richiesto.",
+   "simple": "Sembra uguale alle altre: conta il valore.",
+   "why": "Serve a controllare il valore prima del montaggio.",
+   "group": 1,
+   "slot": "extra-r100k",
+   "orientable": false,
+   "initialRot": 0,
+   "clue": "",
+   "similar": true
+  }
+ ]
+}

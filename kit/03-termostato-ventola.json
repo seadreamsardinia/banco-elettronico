@@ -1,0 +1,862 @@
+{
+ "id": "termostato-ventola",
+ "num": 3,
+ "file": "03-termostato-ventola.json",
+ "title": "Termostato per ventola",
+ "subtitle": "Parte al caldo, si ferma con calma",
+ "color": "#e07b39",
+ "icon": "fan",
+ "behavior": "termostato",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci un termostato che avvia la ventola quando fa caldo e la ferma a una temperatura un poco più bassa.",
+ "schema": [
+  "+12 V",
+  "NTC + partitore",
+  "LM358: confronto e isteresi",
+  "MOSFET IRLZ44N",
+  "Ventola 12 V"
+ ],
+ "groups": [
+  {
+   "title": "Alimentazione e protezione",
+   "guide": "Energia a 12 V, protetta e filtrata.",
+   "parts": [
+    {
+     "id": "f1",
+     "ref": "F1",
+     "name": "Fusibile",
+     "value": "1 A",
+     "kind": "fusibile",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge scheda e ventola in caso di corrente eccessiva.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "La corrente nominale sta sopra il consumo normale e sotto quella che potrebbe danneggiare scheda e collegamenti.",
+     "group": 0,
+     "slot": "f1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 48,
+      "y": 48,
+      "w": 210,
+      "h": 48,
+      "labelX": 118,
+      "labelY": 104,
+      "label": "F1 · 1 A",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "12 V",
+     "kind": "interruttore",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne tutto il kit.",
+     "simple": "Apre o chiude il passaggio della corrente, come una porta sul percorso elettrico.",
+     "why": "È adatto alla bassa tensione e alla corrente del kit, con un comando grande e chiaro.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 15.24,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 282,
+      "y": 48,
+      "w": 78,
+      "h": 89,
+      "labelX": 278,
+      "labelY": 144,
+      "label": "SW1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore elettrolitico",
+     "value": "470 µF",
+     "kind": "condensatore",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Rende più regolare l’alimentazione.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 0,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "striscia e segno −",
+     "similar": true,
+     "layout": {
+      "x": 29.29,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 382,
+      "y": 24,
+      "w": 98,
+      "h": 114,
+      "labelX": 488,
+      "labelY": 44,
+      "label": "C1",
+      "sub": "470 µF"
+     }
+    },
+    {
+     "id": "led1",
+     "ref": "LED1",
+     "name": "LED verde",
+     "value": "5 mm",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Segnala che l’alimentazione è presente.",
+     "simple": "È una piccola lampada che si accende quando la corrente lo attraversa nel verso giusto; la resistenza vicina lo protegge.",
+     "why": "La resistenza in serie è calcolata per una luce ben visibile ma non abbagliante e per non stressare il LED.",
+     "group": 0,
+     "slot": "led1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "gamba lunga / segno +",
+     "similar": true,
+     "layout": {
+      "x": 43.33,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 548,
+      "y": 34,
+      "w": 58,
+      "h": 89,
+      "labelX": 530,
+      "labelY": 130,
+      "label": "LED1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza",
+     "value": "2,2 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente del LED di alimentazione.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 0,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 57.37,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 632,
+      "y": 58,
+      "w": 150,
+      "h": 54,
+      "labelX": 656,
+      "labelY": 120,
+      "label": "R1 · 2,2 kΩ",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura la tensione dopo fusibile e interruttore.",
+    "question": "Sul ramo protetto ti aspetti…",
+    "options": [
+     "0 V",
+     "6 V",
+     "12 V"
+    ],
+    "correct": 2,
+    "good": "12,0 V",
+    "bad": "Quasi 0 V o LED di alimentazione irregolare.",
+    "explain": "I 12 V protetti alimentano sensore, comparatore e ventola."
+   }
+  },
+  {
+   "title": "Sensore di temperatura",
+   "guide": "La NTC è la pelle del circuito: sente il caldo.",
+   "parts": [
+    {
+     "id": "ntc1",
+     "ref": "NTC1",
+     "name": "Sensore NTC",
+     "value": "10 kΩ a 25 °C",
+     "kind": "sensore",
+     "shape": "sensor",
+     "polar": false,
+     "guide": "La sua resistenza cala quando la temperatura sale.",
+     "simple": "È un senso del circuito: trasforma luce, temperatura o posizione in un segnale elettrico.",
+     "why": "La sua variazione è abbastanza ampia da essere letta con chiarezza dal resto del circuito.",
+     "group": 1,
+     "slot": "ntc1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 71.41,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 808,
+      "y": 42,
+      "w": 128,
+      "h": 84,
+      "labelX": 812,
+      "labelY": 132,
+      "label": "NTC1 · 10 kΩ",
+      "sub": "sensore"
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza fissa",
+     "value": "10 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Con la NTC forma il partitore che produce il segnale di temperatura.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 1,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 85.46,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 962,
+      "y": 58,
+      "w": 150,
+      "h": 54,
+      "labelX": 986,
+      "labelY": 120,
+      "label": "R2 · 10 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "rv1",
+     "ref": "RV1",
+     "name": "Trimmer di soglia",
+     "value": "100 kΩ",
+     "kind": "trimmer",
+     "shape": "trimmer",
+     "polar": false,
+     "guide": "Sceglie la temperatura di avvio della ventola.",
+     "simple": "È una manopola di regolazione fine: girandola si sposta il punto in cui il circuito decide.",
+     "why": "Il campo di regolazione permette di trovare la soglia giusta senza rendere la manovra troppo sensibile.",
+     "group": 1,
+     "slot": "rv1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1138,
+      "y": 42,
+      "w": 122,
+      "h": 98,
+      "labelX": 1136,
+      "labelY": 146,
+      "label": "RV1 · 100 kΩ",
+      "sub": "trimmer"
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "condensatore",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Riduce i piccoli disturbi sul segnale di temperatura.",
+     "simple": "È come una piccola vaschetta: si riempie di carica e la restituisce quando serve, rendendo più regolare il funzionamento.",
+     "why": "La capacità è un compromesso: abbastanza grande da stabilizzare o ritardare, senza rendere il circuito lento o ingombrante.",
+     "group": 1,
+     "slot": "c2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 17.58,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 60,
+      "y": 204,
+      "w": 82,
+      "h": 76,
+      "labelX": 58,
+      "labelY": 286,
+      "label": "C2 · 100 nF",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "A 30 °C, misura il nodo della NTC.",
+    "question": "A 30 °C il nodo del partitore NTC sarà circa…",
+    "options": [
+     "0 V",
+     "5 V",
+     "12 V"
+    ],
+    "correct": 1,
+    "good": "Circa 5,0 V",
+    "bad": "Nodo quasi fisso o molto lontano dal valore atteso.",
+    "explain": "NTC e resistenza fissa dividono i 12 V; scaldando, la NTC cambia e il nodo si sposta."
+   }
+  },
+  {
+   "title": "Decisione",
+   "guide": "Il comparatore decide; l’isteresi evita partenze nervose.",
+   "parts": [
+    {
+     "id": "ic1",
+     "ref": "IC1",
+     "name": "Amplificatore operazionale",
+     "value": "LM358",
+     "kind": "integrato",
+     "shape": "ic8",
+     "polar": true,
+     "guide": "Confronta il segnale della NTC con la soglia scelta.",
+     "simple": "È una piccola squadra già organizzata in un contenitore: dentro ci sono molti componenti che lavorano insieme.",
+     "why": "È un componente comune e adatto a lavorare con le tensioni di questo kit.",
+     "group": 2,
+     "slot": "ic1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "tacca e puntino piedino 1",
+     "similar": true,
+     "layout": {
+      "x": 33.97,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 168,
+      "y": 196,
+      "w": 168,
+      "h": 102,
+      "labelX": 196,
+      "labelY": 304,
+      "label": "IC1 · LM358",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza di isteresi",
+     "value": "1 MΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Fa fermare la ventola circa 2 °C sotto la temperatura di avvio.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 50.35,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 364,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 388,
+      "labelY": 284,
+      "label": "R3 · 1 MΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza di gate",
+     "value": "100 Ω",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Rende pulito il comando verso il MOSFET.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 66.73,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 540,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 564,
+      "labelY": 284,
+      "label": "R4 · 100 Ω",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r5",
+     "ref": "R5",
+     "name": "Resistenza di richiamo",
+     "value": "100 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Tiene spento il MOSFET quando manca il comando.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 2,
+     "slot": "r5",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 83.12,
+      "y": 31.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 716,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 732,
+      "labelY": 284,
+      "label": "R5 · 100 kΩ",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "A caldo, misura il gate del MOSFET.",
+    "question": "Quando la ventola deve partire, il gate sarà…",
+    "options": [
+     "circa 0 V",
+     "circa 5 V",
+     "circa 10 V"
+    ],
+    "correct": 2,
+    "good": "Circa 10,4 V",
+    "bad": "Gate basso anche a caldo, oppure sempre alto.",
+    "explain": "Il comparatore alza il gate; la resistenza di richiamo lo riporta giù quando non serve."
+   }
+  },
+  {
+   "title": "Ventola",
+   "guide": "Il MOSFET comanda la corrente più grande della ventola.",
+   "parts": [
+    {
+     "id": "q1",
+     "ref": "Q1",
+     "name": "MOSFET",
+     "value": "IRLZ44N",
+     "kind": "mosfet",
+     "shape": "mosfet",
+     "polar": true,
+     "guide": "È l’interruttore elettronico di potenza per la ventola.",
+     "simple": "È un cancello elettrico: una tensione sul gate permette o impedisce il passaggio della corrente più grande.",
+     "why": "È un modello logic-level: si apre bene con la tensione di comando disponibile e scalda poco con la ventola.",
+     "group": 3,
+     "slot": "q1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "aletta e piedini G-D-S",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 892,
+      "y": 190,
+      "w": 100,
+      "h": 112,
+      "labelX": 890,
+      "labelY": 308,
+      "label": "Q1 · IRLZ44N",
+      "sub": "MOSFET"
+     }
+    },
+    {
+     "id": "d1",
+     "ref": "D1",
+     "name": "Diodo di protezione",
+     "value": "1N4007",
+     "kind": "diodo",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Assorbe l’impulso del motore quando la ventola si ferma.",
+     "simple": "È una strada a senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Il tipo scelto regge la tensione e la corrente di questo punto e reagisce abbastanza in fretta.",
+     "group": 3,
+     "slot": "d1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 17.58,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1018,
+      "y": 224,
+      "w": 150,
+      "h": 54,
+      "labelX": 1036,
+      "labelY": 284,
+      "label": "D1 · 1N4007",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led2",
+     "ref": "LED2",
+     "name": "LED verde",
+     "value": "5 mm",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Segnala che la ventola è comandata.",
+     "simple": "È una piccola lampada che si accende quando la corrente lo attraversa nel verso giusto; la resistenza vicina lo protegge.",
+     "why": "La resistenza in serie è calcolata per una luce ben visibile ma non abbagliante e per non stressare il LED.",
+     "group": 3,
+     "slot": "led2",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "gamba lunga / segno +",
+     "similar": true,
+     "layout": {
+      "x": 33.97,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1194,
+      "y": 196,
+      "w": 58,
+      "h": 89,
+      "labelX": 1176,
+      "labelY": 292,
+      "label": "LED2",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r6",
+     "ref": "R6",
+     "name": "Resistenza",
+     "value": "2,2 kΩ",
+     "kind": "resistenza",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente del LED ventola.",
+     "simple": "È come stringere un poco un tubo dell’acqua: lascia passare meno corrente e aiuta a fissare tensioni e limiti.",
+     "why": "Il valore è scelto per ottenere la corrente o la tensione di lavoro prevista senza forzare gli altri componenti.",
+     "group": 3,
+     "slot": "r6",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 50.35,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 176,
+      "y": 368,
+      "w": 168,
+      "h": 60,
+      "labelX": 200,
+      "labelY": 424,
+      "label": "R6 · 2,2 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "j1",
+     "ref": "J1",
+     "name": "Morsetto ventola",
+     "value": "+ / −",
+     "kind": "morsetto",
+     "shape": "terminal",
+     "polar": true,
+     "guide": "Collega la ventola rispettando positivo e massa.",
+     "simple": "È il punto ordinato in cui un collegamento entra o esce dalla scheda.",
+     "why": "Rende il collegamento riconoscibile e riduce il rischio di scambiare positivo e massa.",
+     "group": 3,
+     "slot": "j1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "rosso + / nero −",
+     "similar": true,
+     "layout": {
+      "x": 66.73,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 404,
+      "y": 344,
+      "w": 150,
+      "h": 74,
+      "labelX": 408,
+      "labelY": 424,
+      "label": "J1 · uscita ventola",
+      "sub": ""
+     }
+    },
+    {
+     "id": "fan1",
+     "ref": "FAN1",
+     "name": "Ventola",
+     "value": "12 V",
+     "kind": "uscita",
+     "shape": "fan",
+     "polar": true,
+     "guide": "Muove l’aria quando la temperatura supera la soglia.",
+     "simple": "È la parte che rende visibile o utile il lavoro del circuito.",
+     "why": "È dimensionata per essere osservata con chiarezza senza chiedere troppa corrente all’alimentazione.",
+     "group": 3,
+     "slot": "fan1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "fili rosso + / nero −",
+     "similar": false,
+     "layout": {
+      "x": 83.12,
+      "y": 62.8,
+      "w": 15.68,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 588,
+      "y": 330,
+      "w": 190,
+      "h": 88,
+      "labelX": 616,
+      "labelY": 424,
+      "label": "FAN1 · ventola 12 V",
+      "sub": ""
+     }
+    }
+   ],
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "A caldo, misura i morsetti della ventola.",
+    "question": "Con ventola in funzione, ai suoi morsetti ti aspetti…",
+    "options": [
+     "0 V",
+     "circa 6 V",
+     "circa 12 V"
+    ],
+    "correct": 2,
+    "good": "Circa 11,9 V",
+    "bad": "Tensione assente o ventola comandata al contrario.",
+    "explain": "Il MOSFET chiude il ritorno della ventola verso massa e le lascia quasi tutti i 12 V."
+   }
+  }
+ ],
+ "testpoints": [
+  {
+   "id": "alim",
+   "label": "+12 V · Alimentazione",
+   "expected": "Circa 12 V continui con interruttore acceso.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "A",
+   "label": "A · Sensore NTC",
+   "expected": "Cambia con la temperatura; intorno a 25–30 °C è circa metà alimentazione.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "B",
+   "label": "B · Soglia scelta",
+   "expected": "Cambia girando il trimmer; con avvio a 32 °C è vicino al segnale NTC a quella temperatura.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Uscita comparatore",
+   "expected": "Circa 10,5 V quando la ventola deve partire; vicino a 0 V a freddo.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Gate MOSFET",
+   "expected": "Circa 0 V da spento e circa 10–11 V da acceso.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "E",
+   "label": "E · Tensione ventola",
+   "expected": "Circa 0 V da ferma e circa 12 V in funzione.",
+   "fn": "Vdc"
+  }
+ ],
+ "fault": {
+  "slot": "ntc1",
+  "title": "Ventola ferma al caldo",
+  "symptom": "La temperatura sale, ma la ventola non parte.",
+  "hints": [
+   "Osserva il sintomo: alimentazione presente, ma nessuna partenza al caldo. Il dubbio è su chi sente la temperatura.",
+   "Controlla il gruppo sensore: il comparatore può decidere solo se riceve un segnale sensato.",
+   "Misura il punto A a fresco e a caldo: deve cambiare con la temperatura.",
+   "Se A resta alto, vicino all’alimentazione, anche a caldo, la NTC è interrotta: il comparatore crede che faccia freddo.",
+   "La NTC è interrotta: sostituiscila con il ricambio e ripeti la prova a caldo."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Comando gate",
+   "question": "Da dove deve arrivare il comando al gate del MOSFET?",
+   "options": [
+    {
+     "id": "positivo",
+     "label": "Direttamente dal +12 V",
+     "correct": false,
+     "consequence": "La ventola resterebbe sempre accesa, senza decisione del termostato."
+    },
+    {
+     "id": "comparatore",
+     "label": "Dal comparatore, tramite la resistenza di gate",
+     "correct": true,
+     "consequence": "Il comparatore decide; la resistenza di gate rende il comando più dolce."
+    },
+    {
+     "id": "ntc",
+     "label": "Direttamente dal nodo NTC",
+     "correct": false,
+     "consequence": "Il sensore da solo non deve comandare il MOSFET."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Ritorno ventola",
+   "question": "Dove deve chiudere il ritorno della ventola?",
+   "options": [
+    {
+     "id": "massa",
+     "label": "Direttamente a massa",
+     "correct": false,
+     "consequence": "La ventola partirebbe appena c’è alimentazione, saltando il MOSFET."
+    },
+    {
+     "id": "soglia",
+     "label": "Al trimmer di soglia",
+     "correct": false,
+     "consequence": "La corrente della ventola disturberebbe la soglia."
+    },
+    {
+     "id": "drain",
+     "label": "Al drain del MOSFET",
+     "correct": true,
+     "consequence": "Il MOSFET fa da interruttore sul ritorno: quando conduce, la ventola gira."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Imposta avvio ventola a 32 °C. Con l’isteresi si fermerà circa a 30 °C."
+ },
+ "precheck": [
+  "F1 fusibile 1 A presente",
+  "C1, LED, D1 e Q1 MOSFET: orientamenti ricontrollati",
+  "JP1/JP2: gate dal comparatore, ritorno ventola al drain",
+  "J1/FAN1: rosso +, nero −"
+ ],
+ "rail": "+12 V"
+}

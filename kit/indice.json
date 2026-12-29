@@ -1,0 +1,71 @@
+{
+ "app": "Banco Elettronico",
+ "version": "1.5.4",
+ "author": "Piergiorgio Picciau",
+ "kits": [
+  {
+   "id": "lampada-crepuscolare",
+   "num": 1,
+   "title": "Lampada crepuscolare",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "01-lampada-crepuscolare.json"
+  },
+  {
+   "id": "frigorifero-bluetooth",
+   "num": 2,
+   "title": "Frigorifero aperto",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "02-frigorifero-bluetooth.json"
+  },
+  {
+   "id": "termostato-ventola",
+   "num": 3,
+   "title": "Termostato per ventola",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "03-termostato-ventola.json"
+  },
+  {
+   "id": "alimentatore-stabilizzato",
+   "num": 4,
+   "title": "Alimentatore stabilizzato",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "04-alimentatore-stabilizzato.json"
+  },
+  {
+   "id": "quadro-led-animale",
+   "num": 5,
+   "title": "Quadro LED animale",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "05-quadro-led-animale.json"
+  },
+  {
+   "id": "cassaforte-tastiera",
+   "num": 6,
+   "title": "Cassaforte con tastiera",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "06-cassaforte-tastiera.json"
+  },
+  {
+   "id": "antifurto-chiavetta",
+   "num": 7,
+   "title": "Antifurto con chiavetta",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "07-antifurto-chiavetta.json"
+  },
+  {
+   "id": "controllo-motore",
+   "num": 8,
+   "title": "Controllo motore",
+   "version": "1.5.4",
+   "minApp": "1.5.0",
+   "file": "08-controllo-motore.json"
+  }
+ ]
+}

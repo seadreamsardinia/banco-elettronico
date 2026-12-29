@@ -1,0 +1,1057 @@
+{
+ "id": "cassaforte-tastiera",
+ "num": 6,
+ "file": "06-cassaforte-tastiera.json",
+ "title": "Cassaforte con tastiera",
+ "subtitle": "Si apre con la combinazione giusta",
+ "color": "#3d8b7a",
+ "icon": "safe",
+ "behavior": "cassaforte",
+ "version": "1.5.4",
+ "minApp": "1.5.0",
+ "author": "Piergiorgio Picciau",
+ "objective": "Costruisci una serratura elettronica che apre la cassaforte solo con la combinazione giusta. La combinazione è il cinquecentesimo numero primo: il primo numero primo è il 2.",
+ "schema": [
+  "Batterie 9 V e regolatore 5 V",
+  "Tastiera 3×4 e diodi del codice",
+  "CD4017 conta le cifre giuste in sequenza",
+  "CD4081 e CD4071 decidono giusto, errore e annulla",
+  "Transistor ed elettroserratura aprono la cassaforte"
+ ],
+ "rail": "+9 V",
+ "config": {
+  "keypad": {
+   "length": 4,
+   "riddlePrime": 500,
+   "maxAttempts": 3,
+   "openSeconds": 6,
+   "lockoutSeconds": 15
+  },
+  "display": {
+   "digits": 4,
+   "masked": true
+  },
+  "timer": {
+   "openSeconds": 6
+  },
+  "output": {
+   "kind": "elettroserratura"
+  }
+ },
+ "testpoints": [
+  {
+   "id": "bat",
+   "label": "Batteria",
+   "expected": "Circa 9 V con le pile cariche.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "v5",
+   "label": "+5 V · Logica",
+   "expected": "Circa 5 V stabili dopo il regolatore.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "A",
+   "label": "A · Impulso tastiera",
+   "expected": "Breve impulso verso 5 V a ogni tasto premuto; a riposo circa 0 V.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "B",
+   "label": "B · Sequenza CD4017",
+   "expected": "Sale di un passo a ogni cifra giusta; torna a zero con cifra sbagliata o tasto C.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "C",
+   "label": "C · Comando apertura",
+   "expected": "Circa 0 V a cassaforte chiusa; circa 5 V per alcuni secondi dopo la combinazione giusta.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "D",
+   "label": "D · Elettroserratura",
+   "expected": "Circa 9 V sulla bobina solo mentre la cassaforte è aperta.",
+   "fn": "Vdc"
+  },
+  {
+   "id": "E",
+   "label": "E · Corrente serratura",
+   "expected": "Circa 0,35 A mentre la bobina è alimentata; zero a riposo.",
+   "fn": "A"
+  }
+ ],
+ "fault": {
+  "slot": "q1",
+  "title": "LED verde ma non apre",
+  "symptom": "Con la combinazione giusta il LED diventa verde e il cicalino conferma, ma la cassaforte non si apre.",
+  "hints": [
+   "Osserva il sintomo: la logica riconosce la combinazione, quindi tastiera e decisione lavorano. Il dubbio è sul comando di potenza.",
+   "Controlla l’ultimo gruppo: dal comando logico all’elettroserratura.",
+   "Digita la combinazione che hai ricavato e misura C, poi D ed E durante i secondi di apertura.",
+   "Se C sale a circa 5 V ma D resta a zero e non scorre corrente, il transistor non conduce.",
+   "Il transistor Q1 è guasto aperto: sostituiscilo con il ricambio e ripeti la prova con la combinazione."
+  ]
+ },
+ "jumpers": [
+  {
+   "id": "jp1",
+   "label": "JP1 · Comando serratura",
+   "question": "Dove deve andare l’uscita che riconosce la combinazione?",
+   "options": [
+    {
+     "id": "base",
+     "label": "Alla base di Q1, tramite la resistenza",
+     "correct": true,
+     "consequence": "Il segnale logico comanda il transistor, che muove la corrente della bobina."
+    },
+    {
+     "id": "bobina",
+     "label": "Direttamente alla bobina",
+     "correct": false,
+     "consequence": "La logica da sola non deve portare la corrente dell’elettroserratura."
+    },
+    {
+     "id": "tastiera",
+     "label": "Di nuovo alla tastiera",
+     "correct": false,
+     "consequence": "Il comando tornerebbe indietro e la serratura non riceverebbe nulla."
+    }
+   ]
+  },
+  {
+   "id": "jp2",
+   "label": "JP2 · Ritorno bobina",
+   "question": "Dove deve chiudere il ritorno dell’elettroserratura?",
+   "options": [
+    {
+     "id": "massa",
+     "label": "Direttamente a massa",
+     "correct": false,
+     "consequence": "La bobina resterebbe alimentata sempre, saltando il transistor."
+    },
+    {
+     "id": "collettore",
+     "label": "Al collettore di Q1",
+     "correct": true,
+     "consequence": "Q1 fa da interruttore sul ritorno: conduce solo dopo la combinazione giusta."
+    },
+    {
+     "id": "logica",
+     "label": "Al +5 V della logica",
+     "correct": false,
+     "consequence": "La bobina disturberebbe l’alimentazione della logica e non aprirebbe in modo pulito."
+    }
+   ]
+  }
+ ],
+ "calibration": {
+  "title": "Taratura obiettivo",
+  "objective": "Apri la cassaforte con la combinazione: è il cinquecentesimo numero primo, e il primo numero primo è il 2. Con C annulli; tre tentativi sbagliati bloccano la tastiera per un po’."
+ },
+ "precheck": [
+  "BT1 pile: + e − nel verso giusto",
+  "D1–D5 e LED1: fasce e polarità ricontrollate",
+  "JP1/JP2: comando alla base, ritorno bobina al collettore",
+  "KP1 tastiera e SOL1: connettore e segni ricontrollati"
+ ],
+ "groups": [
+  {
+   "title": "Batterie e alimentazione",
+   "guide": "Le pile danno 9 V alla serratura; il regolatore prepara 5 V per la logica.",
+   "check": {
+    "title": "Controllo gruppo 1",
+    "prompt": "Misura la tensione dopo il regolatore.",
+    "question": "Dopo il regolatore, la logica riceverà…",
+    "options": [
+     "0 V",
+     "5 V",
+     "9 V"
+    ],
+    "correct": 1,
+    "good": "5,0 V",
+    "bad": "Tensione assente o uguale a quella delle pile.",
+    "explain": "Le pile danno circa 9 V; il regolatore ne prepara 5 stabili per tastiera e integrati."
+   },
+   "parts": [
+    {
+     "id": "bt1",
+     "ref": "BT1",
+     "name": "Batteria",
+     "value": "9 V",
+     "kind": "battery",
+     "shape": "battery",
+     "polar": true,
+     "guide": "Fornisce circa 9 V per bobina e logica.",
+     "simple": "È la sorgente che fornisce energia in bassa tensione.",
+     "why": "Nove volt muovono bene una piccola elettroserratura restando in bassa tensione.",
+     "group": 0,
+     "slot": "bt1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "segni + / −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 38,
+      "y": 11,
+      "w": 204,
+      "h": 74,
+      "labelX": 44,
+      "labelY": 70,
+      "label": "BT1 · 9 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "f1",
+     "ref": "F1",
+     "name": "Fusibile",
+     "value": "1 A",
+     "kind": "fuse",
+     "shape": "fuse",
+     "polar": false,
+     "guide": "Protegge scheda e bobina se la corrente diventa eccessiva.",
+     "simple": "È il pezzo che si sacrifica per primo se la corrente diventa eccessiva.",
+     "why": "Sta sopra il consumo della bobina e sotto la corrente che danneggerebbe i collegamenti.",
+     "group": 0,
+     "slot": "f1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 896,
+      "y": 14,
+      "w": 204,
+      "h": 74,
+      "labelX": 902,
+      "labelY": 73,
+      "label": "F1 · 1 A",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sw1",
+     "ref": "SW1",
+     "name": "Interruttore",
+     "value": "ON/OFF",
+     "kind": "switch",
+     "shape": "switch",
+     "polar": false,
+     "guide": "Accende e spegne tutto il kit.",
+     "simple": "È il rubinetto generale dell’energia del kit.",
+     "why": "Permette di lavorare e misurare a circuito spento quando serve.",
+     "group": 0,
+     "slot": "sw1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 475,
+      "y": 116,
+      "w": 204,
+      "h": 74,
+      "labelX": 481,
+      "labelY": 175,
+      "label": "SW1 · ON/OFF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "vr1",
+     "ref": "VR1",
+     "name": "Regolatore",
+     "value": "7805 · 5 V",
+     "kind": "regulator",
+     "shape": "regulator",
+     "polar": true,
+     "guide": "Dai 9 V delle pile prepara i 5 V stabili della logica.",
+     "simple": "È un riduttore ordinato: da una tensione più alta ne prepara una stabile e più bassa.",
+     "why": "Tastiera e integrati CMOS lavorano bene a 5 V, senza risentire delle pile che calano.",
+     "group": 0,
+     "slot": "vr1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "aletta metallica e tacca",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 37,
+      "y": 227,
+      "w": 204,
+      "h": 74,
+      "labelX": 43,
+      "labelY": 286,
+      "label": "VR1 · 7805 · 5 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c1",
+     "ref": "C1",
+     "name": "Condensatore filtro",
+     "value": "470 µF",
+     "kind": "cap-e",
+     "shape": "cap-e",
+     "polar": true,
+     "guide": "Smorza i cali quando la bobina assorbe corrente.",
+     "simple": "È una piccola vaschetta di carica: si riempie e si svuota, smorzando variazioni e disturbi.",
+     "why": "La vaschetta aiuta le pile nel momento in cui la serratura scatta.",
+     "group": 0,
+     "slot": "c1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "striscia e segno −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 895,
+      "y": 230,
+      "w": 204,
+      "h": 74,
+      "labelX": 901,
+      "labelY": 289,
+      "label": "C1 · 470 µF",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c2",
+     "ref": "C2",
+     "name": "Condensatore ceramico",
+     "value": "100 nF",
+     "kind": "cap-c",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Toglie i disturbi rapidi vicino al regolatore.",
+     "simple": "È una vaschetta piccola e veloce: toglie i disturbi rapidi vicino agli integrati.",
+     "why": "Piccolo e veloce: tiene pulita l’alimentazione della logica.",
+     "group": 0,
+     "slot": "c2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 474,
+      "y": 332,
+      "w": 204,
+      "h": 74,
+      "labelX": 480,
+      "labelY": 391,
+      "label": "C2 · 100 nF",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Tastiera e codice",
+   "guide": "Qui le dita parlano al circuito: i diodi stabiliscono quali cifre sono quelle giuste.",
+   "check": {
+    "title": "Controllo gruppo 2",
+    "prompt": "Premi un tasto e misura l’impulso al punto A.",
+    "question": "A ogni tasto premuto, l’impulso sarà circa…",
+    "options": [
+     "0 V",
+     "5 V",
+     "9 V"
+    ],
+    "correct": 1,
+    "good": "Impulso breve verso 5 V",
+    "bad": "Nessun impulso, oppure ingresso sempre alto.",
+    "explain": "La tastiera manda un breve impulso alla logica; a riposo la pull-down tiene tutto a zero."
+   },
+   "parts": [
+    {
+     "id": "kp1",
+     "ref": "KP1",
+     "name": "Tastiera",
+     "value": "12 tasti",
+     "kind": "keypad",
+     "shape": "keypad",
+     "polar": true,
+     "guide": "Dodici tasti grandi: cifre, C per annullare e conferma.",
+     "simple": "È la tastiera con cui la persona parla al circuito, una cifra alla volta.",
+     "why": "Una tastiera a matrice usa pochi fili e si legge con calma, un tasto alla volta.",
+     "group": 1,
+     "slot": "kp1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "connettore in basso",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 244,
+      "y": 14,
+      "w": 204,
+      "h": 74,
+      "labelX": 250,
+      "labelY": 73,
+      "label": "KP1 · 12 tasti",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d1",
+     "ref": "D1",
+     "name": "Diodo del codice",
+     "value": "1N4148",
+     "kind": "diode",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Collega la prima cifra giusta al passo giusto della sequenza.",
+     "simple": "È un senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Il diodo lascia passare solo l’impulso della cifra prevista, senza ritorni sugli altri tasti.",
+     "group": 1,
+     "slot": "d1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1119,
+      "y": 8,
+      "w": 216,
+      "h": 74,
+      "labelX": 1125,
+      "labelY": 67,
+      "label": "D1 · 1N4148",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d2",
+     "ref": "D2",
+     "name": "Diodo del codice",
+     "value": "1N4148",
+     "kind": "diode",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Collega la seconda cifra giusta al suo passo della sequenza.",
+     "simple": "È un senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Come gli altri diodi del codice, definisce la combinazione nel cablaggio.",
+     "group": 1,
+     "slot": "d2",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 681,
+      "y": 119,
+      "w": 204,
+      "h": 74,
+      "labelX": 687,
+      "labelY": 178,
+      "label": "D2 · 1N4148",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d3",
+     "ref": "D3",
+     "name": "Diodo del codice",
+     "value": "1N4148",
+     "kind": "diode",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Collega la terza cifra giusta al suo passo della sequenza.",
+     "simple": "È un senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "La posizione del diodo, non un programma, decide quale cifra conta.",
+     "group": 1,
+     "slot": "d3",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 260,
+      "y": 230,
+      "w": 204,
+      "h": 74,
+      "labelX": 266,
+      "labelY": 289,
+      "label": "D3 · 1N4148",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d4",
+     "ref": "D4",
+     "name": "Diodo del codice",
+     "value": "1N4148",
+     "kind": "diode",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Collega la quarta cifra giusta: completata la sequenza, la cassaforte può aprire.",
+     "simple": "È un senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Quattro diodi, quattro passi: la combinazione è scritta nel circuito.",
+     "group": 1,
+     "slot": "d4",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1118,
+      "y": 224,
+      "w": 216,
+      "h": 74,
+      "labelX": 1124,
+      "labelY": 283,
+      "label": "D4 · 1N4148",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r1",
+     "ref": "R1",
+     "name": "Resistenza pull-down",
+     "value": "100 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Tiene fermo a zero l’ingresso quando nessun tasto è premuto.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Senza di lei l’ingresso resterebbe libero di raccogliere disturbi e falsi impulsi.",
+     "group": 1,
+     "slot": "r1",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 680,
+      "y": 335,
+      "w": 204,
+      "h": 74,
+      "labelX": 686,
+      "labelY": 394,
+      "label": "R1 · 100 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "c3",
+     "ref": "C3",
+     "name": "Condensatore antirimbalzo",
+     "value": "100 nF",
+     "kind": "cap-c",
+     "shape": "cap-c",
+     "polar": false,
+     "guide": "Assorbe i rimbalzi dei contatti della tastiera.",
+     "simple": "È una vaschetta piccola e veloce: toglie i disturbi rapidi vicino agli integrati.",
+     "why": "Un tasto meccanico rimbalza per istanti: il condensatore fa contare una sola pressione.",
+     "group": 1,
+     "slot": "c3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1109,
+      "y": 332,
+      "w": 216,
+      "h": 74,
+      "labelX": 1115,
+      "labelY": 391,
+      "label": "C3 · 100 nF",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Decisione e sequenza",
+   "guide": "Il contatore ricorda quante cifre giuste sono arrivate, in ordine.",
+   "check": {
+    "title": "Controllo gruppo 3",
+    "prompt": "Digita la prima cifra giusta e misura il punto B.",
+    "question": "Dopo una cifra giusta, la sequenza sarà…",
+    "options": [
+     "tornata a zero",
+     "avanzata di un passo",
+     "già completa"
+    ],
+    "correct": 1,
+    "good": "Avanzata di un passo",
+    "bad": "La sequenza non avanza, oppure si azzera subito.",
+    "explain": "CD4017 ricorda i passi: ogni cifra giusta in ordine lo fa avanzare; un errore lo azzera."
+   },
+   "parts": [
+    {
+     "id": "u1",
+     "ref": "U1",
+     "name": "Contatore sequenza",
+     "value": "CD4017",
+     "kind": "ic16",
+     "shape": "ic16",
+     "polar": true,
+     "guide": "Avanza di un passo a ogni cifra giusta, nell’ordine previsto.",
+     "simple": "È una memoria logica in miniatura: ricorda a che punto è arrivata la sequenza.",
+     "why": "Dieci uscite in sequenza: perfetto per contare i passi di una combinazione.",
+     "group": 2,
+     "slot": "u1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "tacca e puntino piedino 1",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 467,
+      "y": 8,
+      "w": 204,
+      "h": 74,
+      "labelX": 473,
+      "labelY": 67,
+      "label": "U1 · CD4017",
+      "sub": ""
+     }
+    },
+    {
+     "id": "u2",
+     "ref": "U2",
+     "name": "Porte AND",
+     "value": "CD4081",
+     "kind": "ic14",
+     "shape": "ic14",
+     "polar": false,
+     "guide": "Lascia avanzare la sequenza solo quando cifra e passo coincidono.",
+     "simple": "Un piccolo cervello con quattordici piedini: dentro ci sono porte logiche già pronte.",
+     "why": "La porta AND dice sì solo se entrambe le condizioni sono vere insieme.",
+     "group": 2,
+     "slot": "u2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 29,
+      "y": 119,
+      "w": 204,
+      "h": 74,
+      "labelX": 35,
+      "labelY": 178,
+      "label": "U2 · CD4081",
+      "sub": ""
+     }
+    },
+    {
+     "id": "u3",
+     "ref": "U3",
+     "name": "Porte OR",
+     "value": "CD4071",
+     "kind": "ic14",
+     "shape": "ic14",
+     "polar": false,
+     "guide": "Raccoglie errore e tasto C per azzerare la sequenza.",
+     "simple": "Un piccolo cervello con quattordici piedini: dentro ci sono porte logiche già pronte.",
+     "why": "Basta un segnale di errore perché la porta OR chieda di ricominciare.",
+     "group": 2,
+     "slot": "u3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 904,
+      "y": 122,
+      "w": 204,
+      "h": 74,
+      "labelX": 910,
+      "labelY": 181,
+      "label": "U3 · CD4071",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r2",
+     "ref": "R2",
+     "name": "Resistenza reset",
+     "value": "100 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Tiene fermo il reset del contatore quando nessuno lo comanda.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Evita azzeramenti casuali dovuti a disturbi.",
+     "group": 2,
+     "slot": "r2",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 466,
+      "y": 224,
+      "w": 204,
+      "h": 74,
+      "labelX": 472,
+      "labelY": 283,
+      "label": "R2 · 100 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r3",
+     "ref": "R3",
+     "name": "Resistenza clock",
+     "value": "10 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Porta l’impulso della cifra giusta all’ingresso di avanzamento.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Limita la corrente e rende l’impulso pulito per il contatore.",
+     "group": 2,
+     "slot": "r3",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 28,
+      "y": 335,
+      "w": 204,
+      "h": 74,
+      "labelX": 34,
+      "labelY": 394,
+      "label": "R3 · 10 kΩ",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "title": "Serratura e avvisi",
+   "guide": "Qui la decisione diventa movimento: la bobina tira il chiavistello.",
+   "check": {
+    "title": "Controllo gruppo 4",
+    "prompt": "Con la combinazione giusta, misura la bobina durante l’apertura.",
+    "question": "Mentre la cassaforte è aperta, sulla bobina ci saranno circa…",
+    "options": [
+     "0 V",
+     "5 V",
+     "9 V"
+    ],
+    "correct": 2,
+    "good": "Circa 9 V per alcuni secondi",
+    "bad": "Bobina senza tensione anche a LED verde.",
+    "explain": "Il transistor chiude il ritorno della bobina e le lascia quasi tutti i 9 V delle pile."
+   },
+   "parts": [
+    {
+     "id": "q1",
+     "ref": "Q1",
+     "name": "Transistor driver",
+     "value": "BC337",
+     "kind": "transistor",
+     "shape": "transistor",
+     "polar": true,
+     "guide": "Comanda la corrente dell’elettroserratura con il piccolo segnale logico.",
+     "simple": "Un piccolo segnale comanda un rubinetto più grande: così la logica muove carichi veri.",
+     "why": "La logica da sola non muove la bobina: il transistor fa il lavoro pesante.",
+     "group": 3,
+     "slot": "q1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "lato piatto e piedini E-B-C",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 690,
+      "y": 11,
+      "w": 204,
+      "h": 74,
+      "labelX": 696,
+      "labelY": 70,
+      "label": "Q1 · BC337",
+      "sub": ""
+     }
+    },
+    {
+     "id": "r4",
+     "ref": "R4",
+     "name": "Resistenza di base",
+     "value": "4,7 kΩ",
+     "kind": "resistor",
+     "shape": "resistor",
+     "polar": false,
+     "guide": "Limita la corrente nella base del transistor.",
+     "simple": "È un restringimento sul percorso della corrente: la limita e crea una caduta di tensione utile.",
+     "why": "Abbastanza per accenderlo bene, senza stressare l’uscita logica.",
+     "group": 3,
+     "slot": "r4",
+     "orientable": false,
+     "initialRot": 0,
+     "clue": "osserva forma e segni",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 252,
+      "y": 122,
+      "w": 204,
+      "h": 74,
+      "labelX": 258,
+      "labelY": 181,
+      "label": "R4 · 4,7 kΩ",
+      "sub": ""
+     }
+    },
+    {
+     "id": "d5",
+     "ref": "D5",
+     "name": "Diodo di protezione",
+     "value": "1N4007",
+     "kind": "diode",
+     "shape": "diode",
+     "polar": true,
+     "guide": "Assorbe il contraccolpo della bobina quando si spegne.",
+     "simple": "È un senso unico per la corrente: la lascia passare in un verso e la blocca nell’altro.",
+     "why": "Una bobina spenta di colpo genera un picco: il diodo lo chiude su se stesso.",
+     "group": 3,
+     "slot": "d5",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "fascia argento = catodo",
+     "similar": true,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 1110,
+      "y": 116,
+      "w": 216,
+      "h": 74,
+      "labelX": 1116,
+      "labelY": 175,
+      "label": "D5 · 1N4007",
+      "sub": ""
+     }
+    },
+    {
+     "id": "sol1",
+     "ref": "SOL1",
+     "name": "Elettroserratura",
+     "value": "9 V",
+     "kind": "solenoid",
+     "shape": "solenoid",
+     "polar": true,
+     "guide": "Alimentata, tira il chiavistello e apre la cassaforte per alcuni secondi.",
+     "simple": "Una bobina che, alimentata, tira un chiavistello: è il muscolo della serratura.",
+     "why": "Nove volt e circa un terzo di ampere: abbastanza forza, senza rete domestica.",
+     "group": 3,
+     "slot": "sol1",
+     "orientable": true,
+     "initialRot": 1,
+     "clue": "segni + / −",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 689,
+      "y": 227,
+      "w": 204,
+      "h": 74,
+      "labelX": 695,
+      "labelY": 286,
+      "label": "SOL1 · 9 V",
+      "sub": ""
+     }
+    },
+    {
+     "id": "led1",
+     "ref": "LED1",
+     "name": "LED bicolore",
+     "value": "rosso/verde · R integrata",
+     "kind": "led",
+     "shape": "led",
+     "polar": true,
+     "guide": "Rosso a cassaforte chiusa, verde quando la combinazione è giusta.",
+     "simple": "È una spia luminosa: dice a colpo d’occhio in che stato è il circuito.",
+     "why": "Un solo LED racconta i due stati senza bisogno di leggere numeri.",
+     "group": 3,
+     "slot": "led1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "gambo lungo = +",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 251,
+      "y": 338,
+      "w": 204,
+      "h": 74,
+      "labelX": 257,
+      "labelY": 397,
+      "label": "LED1",
+      "sub": ""
+     }
+    },
+    {
+     "id": "bz1",
+     "ref": "BZ1",
+     "name": "Cicalino",
+     "value": "5 V",
+     "kind": "buzzer",
+     "shape": "buzzer",
+     "polar": true,
+     "guide": "Conferma con un suono breve tasti, errore e apertura.",
+     "simple": "Trasforma un comando elettrico in un suono breve e riconoscibile.",
+     "why": "Suoni diversi aiutano a capire senza guardare sempre la scheda.",
+     "group": 3,
+     "slot": "bz1",
+     "orientable": true,
+     "initialRot": 0,
+     "clue": "segno +",
+     "similar": false,
+     "layout": {
+      "x": 1.2,
+      "y": 0.8,
+      "w": 13.34,
+      "h": 29.2
+     },
+     "stage": {
+      "x": 903,
+      "y": 338,
+      "w": 204,
+      "h": 74,
+      "labelX": 909,
+      "labelY": 397,
+      "label": "BZ1 · 5 V",
+      "sub": ""
+     }
+    }
+   ]
+  }
+ ]
+}
